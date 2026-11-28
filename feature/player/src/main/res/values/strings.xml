@@ -81,4 +81,40 @@
     <string name="cd_stop">Stop</string>
     <string name="cd_caption_jewel">Jewel-case insert · %1$s</string>
     <string name="cd_access_body">The player needs notification access to read the disc.</string>
+
+    <!-- v1.3 Reel-to-Reel Deck -->
+    <string name="reel_kicker_playing">Now on the reels</string>
+    <string name="reel_kicker_buffering">Threading tape</string>
+    <string name="reel_kicker_idle">No tape</string>
+    <string name="reel_access_body">The deck needs notification access to thread the tape.</string>
+    <string name="reel_rew">REW</string>
+    <string name="reel_play">PLAY</string>
+    <string name="reel_stop">STOP</string>
+    <string name="reel_ff">FF</string>
+    <string name="reel_stop_desc">Stop</string>
+    <string name="reel_counter_desc">Tape counter %1$s</string>
+    <string name="reel_box_label">RETROPLAYER TAPE</string>
+    <string name="reel_deck_desc">Reel-to-reel deck. Drag along the tape to seek.</string>
+
+    <!-- v1.3 Boombox -->
+    <string name="boom_kicker_playing">Now blasting</string>
+    <string name="boom_kicker_buffering">Loading tape</string>
+    <string name="boom_kicker_idle">Nothing in the deck</string>
+    <string name="boom_loading_tape">Loading tape…</string>
+    <string name="boom_start_song">Start a song in Spotify</string>
+    <string name="boom_access_body">The boombox needs notification access to play along.</string>
+    <string name="boom_eq_desc">Graphic equaliser. Drag along the line underneath to seek.</string>
+
+    <!-- v1.3 Desktop Player Skin -->
+    <string name="skin_window_player">RetroPlayer</string>
+    <string name="skin_window_display">RetroPlayer · Display</string>
+    <string name="skin_window_controls">RetroPlayer · Controls</string>
+    <string name="skin_window_playlist">Playlist</string>
+    <string name="skin_window_art">Album art</string>
+    <string name="skin_no_media">*** NO MEDIA LOADED ***</string>
+    <string name="skin_buffering">*** BUFFERING... ***</string>
+    <string name="skin_playlist_footer">Recently played, from your crate</string>
+    <string name="skin_stop">Stop</string>
+    <string name="skin_kicker_playing">Now playing</string>
+    <string name="skin_access_body">The player needs notification access to load media.</string>
 </resources>

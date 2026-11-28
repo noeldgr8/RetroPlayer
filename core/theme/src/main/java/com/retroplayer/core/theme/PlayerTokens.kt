@@ -6,7 +6,7 @@ import androidx.compose.ui.graphics.Color
 
 /**
  * A theme family: one skeuomorphic hero object with a light and a dark variant.
- * v1.2 registry: every family plugs into the same player screens, widgets and share cards.
+ * v1.2 registry (v1.3 adds three families): every family plugs into the same player screens, widgets and share cards.
  */
 enum class PlayerStyle(
     /** Stable id from the design tokens; persisted for per-theme options. */
@@ -18,7 +18,10 @@ enum class PlayerStyle(
     Cassette("cassette", ThemeCollection.Classics, R.string.family_cassette),
     StudioScope("studio_scope", ThemeCollection.StudioHifi, R.string.family_studio_scope),
     HifiReceiver("hifi_receiver", ThemeCollection.StudioHifi, R.string.family_hifi_receiver),
-    PortableCd("portable_cd", ThemeCollection.EightiesNineties, R.string.family_portable_cd);
+    ReelToReel("reel_to_reel", ThemeCollection.StudioHifi, R.string.family_reel_to_reel),
+    PortableCd("portable_cd", ThemeCollection.EightiesNineties, R.string.family_portable_cd),
+    Boombox("boombox", ThemeCollection.EightiesNineties, R.string.family_boombox),
+    DesktopSkin("desktop_skin", ThemeCollection.EightiesNineties, R.string.family_desktop_skin);
 
     /** The v1 objects, which have record finishes, tape shells, the mini deck and sleeves. */
     val isClassic: Boolean get() = this == Vinyl || this == Cassette

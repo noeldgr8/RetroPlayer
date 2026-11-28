@@ -201,6 +201,9 @@ private fun WidgetLayout.retroPlacement(): RetroPlacement = when (style) {
     PlayerStyle.StudioScope -> scopePlacement()
     PlayerStyle.HifiReceiver -> hifiPlacement()
     PlayerStyle.PortableCd -> cdPlacement()
+    PlayerStyle.ReelToReel -> reelPlacement()
+    PlayerStyle.Boombox -> boomPlacement()
+    PlayerStyle.DesktopSkin -> skinPlacement()
     else -> scopePlacement()
 }
 
@@ -381,6 +384,192 @@ private fun WidgetLayout.cdPlacement(): RetroPlacement {
                 text = null,
                 controls = row(10f, wDp - 20f, hDp - 10f - play),
                 openButton = DpRect(wDp * 0.22f, hDp - 12f - 48f, wDp * 0.56f, 48f),
+            )
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// v1.3 (DESIGN.md 16.6)
+
+/** Shared button sizes and helpers for the v1.3 placements. */
+private class V13Kit(l: WidgetLayout) {
+    val sx = l.wDp / l.size.w
+    val sy = l.hDp / l.size.h
+    val u = l.uiScale
+    val m = RETRO_BUTTON_MARGIN
+    val play = 52f * u
+    val side = 48f * u
+    val gap = 6f * u
+    fun x(v: Float) = v * sx
+    fun y(v: Float) = v * sy
+    fun spot(c: Control, x: Float, y: Float, w: Float, h: Float) = ControlSpot(c, DpRect(x, y, w, h), m)
+
+    /** prev / play / next, right-aligned from [colX] to [right], bottoms at [bottom]. */
+    fun row(colX: Float, right: Float, bottom: Float, h: Float = play, sideH: Float = side): List<ControlSpot> {
+        val rowW = side + gap + play + gap + side
+        val x = (right - rowW).coerceAtLeast(colX)
+        val top = bottom - h
+        return listOf(
+            spot(Control.Previous, x, top + (h - sideH) / 2, side, sideH),
+            spot(Control.PlayPause, x + side + gap, top, play, h),
+            spot(Control.Next, x + side + gap + play + gap, top + (h - sideH) / 2, side, sideH),
+        )
+    }
+
+    /** Three equal buttons along the bottom between [left] and [right]. */
+    fun bottomRow(left: Float, right: Float, bottom: Float, h: Float): List<ControlSpot> {
+        val bw = (right - left - 2 * 8f) / 3
+        val top = bottom - h
+        return listOf(
+            spot(Control.Previous, left, top, bw, h),
+            spot(Control.PlayPause, left + bw + 8f, top, bw, h),
+            spot(Control.Next, left + 2 * (bw + 8f), top, bw, h),
+        )
+    }
+}
+
+/** Reel-to-Reel: the deck is the hero; square mechanical buttons. */
+private fun WidgetLayout.reelPlacement(): RetroPlacement {
+    val k = V13Kit(this)
+    return when (size) {
+        WidgetSize.Small -> {
+            val dw = wDp - 16f
+            val dh = minOf(dw * 0.65f, hDp - 16f - k.play * 0.5f)
+            RetroPlacement(
+                hero = DpRect(8f + (dw - dh / 0.65f) / 2, 8f, dh / 0.65f, dh),
+                lamp = null,
+                text = null,
+                controls = listOf(k.spot(Control.PlayPause, wDp - 10f - k.play, hDp - 10f - k.play, k.play, k.play)),
+                openButton = DpRect(12f, hDp - 12f - 48f, wDp - 24f, 48f),
+            )
+        }
+        WidgetSize.Medium -> {
+            val dw = minOf(k.x(180f), wDp * 0.5f, (hDp - 16f) / 0.65f)
+            val dh = dw * 0.65f
+            val colX = 8f + dw + 12f
+            RetroPlacement(
+                hero = DpRect(8f, (hDp - dh) / 2, dw, dh),
+                lamp = null,
+                text = DpRect(colX, k.y(16f), wDp - colX - 12f, 0f),
+                controls = k.row(colX, wDp - 10f, hDp - 10f),
+                openButton = DpRect(colX, hDp - 12f - 48f, wDp - colX - 12f, 48f),
+            )
+        }
+        WidgetSize.Large -> {
+            val bh = 52f * k.u
+            val maxH = hDp - 8f - 10f - bh - 64f * k.u
+            val dw = minOf(wDp - 16f, maxH / 0.65f)
+            val dh = dw * 0.65f
+            RetroPlacement(
+                hero = DpRect((wDp - dw) / 2, 8f, dw, dh),
+                lamp = null,
+                text = DpRect(16f, 8f + dh + 10f, wDp - 32f, 0f),
+                controls = k.bottomRow(10f, wDp - 10f, hDp - 10f, bh),
+                openButton = DpRect(k.x(80f), hDp - 12f - 48f, wDp - 2 * k.x(80f), 48f),
+            )
+        }
+    }
+}
+
+/** Boombox: one speaker / the EQ between two speakers / the whole boombox; key-shaped buttons. */
+private fun WidgetLayout.boomPlacement(): RetroPlacement {
+    val k = V13Kit(this)
+    return when (size) {
+        WidgetSize.Small -> {
+            val d = minOf(k.x(110f), k.y(110f))
+            RetroPlacement(
+                hero = DpRect(10f, 10f, d, d),
+                lamp = null,
+                text = null,
+                controls = listOf(k.spot(Control.PlayPause, wDp - 10f - k.play, hDp - 10f - k.play, k.play, k.play)),
+                openButton = DpRect(12f, hDp - 12f - 48f, wDp - 24f, 48f),
+            )
+        }
+        WidgetSize.Medium -> {
+            val eq = boomEq!!
+            RetroPlacement(
+                hero = eq,
+                lamp = null,
+                text = null,
+                controls = listOf(k.spot(Control.PlayPause, eq.x + (eq.w - k.play) / 2, (eq.y + eq.h + 8f).coerceAtMost(hDp - 8f - k.play), k.play, k.play)),
+                openButton = DpRect(eq.x - 20f, hDp - 12f - 48f, eq.w + 40f, 48f),
+            )
+        }
+        WidgetSize.Large -> {
+            val bh = 52f * k.u
+            val eq = boomEq!!
+            val maxH = eq.y - 8f - 8f - 40f * k.u
+            val h = minOf((wDp - 16f) * 460f / 900f, maxH)
+            val w = h * 900f / 460f
+            RetroPlacement(
+                hero = DpRect((wDp - w) / 2, 8f, w, h),
+                lamp = null,
+                text = DpRect(16f, 8f + h + 6f, wDp - 32f, 0f),
+                controls = k.bottomRow(10f, wDp - 10f, hDp - 10f, bh),
+                openButton = DpRect(k.x(80f), hDp - 12f - 48f, wDp - 2 * k.x(80f), 48f),
+            )
+        }
+    }
+}
+
+/** Boombox speakers on the widget chassis (Small: the hero; Medium: either side of the EQ). */
+val WidgetLayout.boomSpeakers: List<DpRect>
+    get() = if (style != PlayerStyle.Boombox) emptyList() else when (size) {
+        WidgetSize.Small -> listOfNotNull(retro?.hero)
+        WidgetSize.Medium -> {
+            val d = minOf(110f * hDp / size.h, hDp - 30f, wDp * 0.3f)
+            val top = (hDp - d) / 2
+            listOf(DpRect(10f, top, d, d), DpRect(wDp - 10f - d, top, d, d))
+        }
+        WidgetSize.Large -> emptyList()
+    }
+
+/** Boombox EQ on the widget (Medium: between the speakers; Large: above the buttons). */
+val WidgetLayout.boomEq: DpRect?
+    get() = if (style != PlayerStyle.Boombox) null else when (size) {
+        WidgetSize.Small -> null
+        WidgetSize.Medium -> {
+            val d = minOf(110f * hDp / size.h, hDp - 30f, wDp * 0.3f)
+            val x = 10f + d + 8f
+            val w = wDp - 2 * x
+            val h = minOf(60f * hDp / size.h, hDp - 30f - 52f * uiScale)
+            DpRect(x, (hDp - d) / 2, w, h)
+        }
+        WidgetSize.Large -> {
+            val bh = 52f * uiScale
+            val h = 56f * minOf(1f, hDp / size.h)
+            DpRect(8f, hDp - 10f - bh - 8f - h, wDp - 16f, h)
+        }
+    }
+
+/** Desktop Skin: a mini window (Small, Medium) or the whole player window (Large). */
+private fun WidgetLayout.skinPlacement(): RetroPlacement {
+    val k = V13Kit(this)
+    val bh = 48f * k.u
+    return when (size) {
+        WidgetSize.Small -> RetroPlacement(
+            hero = DpRect(8f, 8f, wDp - 16f, minOf(k.y(100f), hDp - 16f - bh - 6f)),
+            lamp = null,
+            text = null,
+            controls = listOf(k.spot(Control.PlayPause, wDp - 10f - k.play, hDp - 10f - bh, k.play, bh)),
+            openButton = DpRect(12f, hDp - 12f - 48f, wDp - 24f, 48f),
+        )
+        WidgetSize.Medium -> RetroPlacement(
+            hero = DpRect(8f, 8f, wDp - 16f, minOf(k.y(96f), hDp - 16f - bh - 8f)),
+            lamp = null,
+            text = null,
+            controls = k.bottomRow(8f, wDp - 8f, hDp - 8f, bh),
+            openButton = DpRect(wDp * 0.2f, hDp - 12f - 48f, wDp * 0.6f, 48f),
+        )
+        WidgetSize.Large -> {
+            val inset = 8f + 3f + 6f
+            RetroPlacement(
+                hero = DpRect(8f, 8f, wDp - 16f, hDp - 16f),
+                lamp = null,
+                text = null,
+                controls = k.bottomRow(inset, wDp - inset, hDp - inset, bh),
+                openButton = DpRect(k.x(80f), hDp - inset - 48f, wDp - 2 * k.x(80f), 48f),
             )
         }
     }

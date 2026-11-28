@@ -15,7 +15,7 @@ RetroPlayer works with Spotify and any other music app that shows media controls
 
 ## Features
 
-- **Five retro themes, all free:** Vinyl and Cassette, plus Studio Scope (a glowing oscilloscope), Hi-Fi Receiver (a 1970s tuning dial with VU meters) and Portable CD Player (a disc spinning under a smoked lid). Each has a light and a dark version that can follow your phone's light and dark mode. More are on the way.
+- **Eight retro themes, all free:** Vinyl and Cassette, plus Studio Scope (a glowing oscilloscope), Hi-Fi Receiver (a 1970s tuning dial with VU meters), Reel-to-Reel Deck (two spoked reels winding the song across), Portable CD Player (a disc spinning under a smoked lid), Boombox (speakers that thump and an LED equaliser) and Desktop Player Skin (a late-90s media player window). Each has a light and a dark version that can follow your phone's light and dark mode. More are on the way.
 - **Faked, never recorded:** waveforms, meters and lights move with a built-in signal shaped by each song. RetroPlayer never listens to your audio and never asks for the microphone.
 - **Records and tapes that match the album:** each album gets its own vinyl finish (translucent, marble, splatter or picture disc) or cassette shell, picked from the cover's colours.
 - **Playback controls:** play, pause, skip and seek without opening your music app.
@@ -56,11 +56,12 @@ The debug APK is written to `app/build/outputs/apk/debug/`. It installs as **Ret
 | Module | What's in it |
 | --- | --- |
 | `app` | Activity, navigation, onboarding and settings screens |
-| `core:theme` | Colours, type and the four themes |
+| `core:theme` | Colours, type and every theme's tokens |
+| `core:audioviz` | The faked, song-shaped signal behind waveforms, meters and lights |
 | `core:media` | Reads the current track through the notification listener |
 | `core:settings` | Settings stored with DataStore |
 | `core:history` | Record crate history (Room) |
-| `feature:player` | The turntable, cassette deck and player layouts |
+| `feature:player` | Each theme's player object and layouts |
 | `feature:share` | Share cards |
 | `feature:crate` | Record crate screens |
 | `widget` | Home screen widgets (Glance) |

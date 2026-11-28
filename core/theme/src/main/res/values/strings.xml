@@ -10,6 +10,12 @@
     <string name="theme_hifi_receiver_dark">Hi-Fi Receiver Dark</string>
     <string name="theme_portable_cd_light">Portable CD Light</string>
     <string name="theme_portable_cd_dark">Portable CD Dark</string>
+    <string name="theme_reel_to_reel_light">Reel-to-Reel Light</string>
+    <string name="theme_reel_to_reel_dark">Reel-to-Reel Dark</string>
+    <string name="theme_boombox_light">Boombox Light</string>
+    <string name="theme_boombox_dark">Boombox Dark</string>
+    <string name="theme_desktop_skin_light">Desktop Skin Light</string>
+    <string name="theme_desktop_skin_dark">Desktop Skin Dark</string>
 
     <!-- v1.2 theme families -->
     <string name="family_vinyl">Vinyl</string>
@@ -17,16 +23,16 @@
     <string name="family_studio_scope">Studio Scope</string>
     <string name="family_hifi_receiver">Hi-Fi Receiver</string>
     <string name="family_portable_cd">Portable CD Player</string>
+    <string name="family_reel_to_reel">Reel-to-Reel Deck</string>
+    <string name="family_boombox">Boombox</string>
+    <string name="family_desktop_skin">Desktop Player Skin</string>
 
     <!-- v1.2 collections and upcoming themes -->
     <string name="collection_classics">Classics</string>
     <string name="collection_studio_hifi">Studio &amp; Hi-Fi</string>
     <string name="collection_80s_90s">80s &amp; 90s</string>
     <string name="collection_golden_age">Golden Age</string>
-    <string name="upcoming_reel_to_reel">Reel-to-Reel Deck · v1.3</string>
     <string name="upcoming_synth_drum">Synth / Drum Machine · v1.4</string>
-    <string name="upcoming_boombox">Boombox · v1.3</string>
-    <string name="upcoming_desktop_skin">Desktop Player Skin · v1.3</string>
     <string name="upcoming_pocket_handheld">Pocket Game Handheld · v1.4</string>
     <string name="upcoming_jukebox">Jukebox · v1.4</string>
     <string name="upcoming_valve_radio">Valve Radio · v1.5</string>

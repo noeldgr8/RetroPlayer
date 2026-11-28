@@ -35,7 +35,13 @@ enum class RetroTheme(
     HifiReceiverLight("hfl", PlayerStyle.HifiReceiver, false, R.string.theme_hifi_receiver_light),
     HifiReceiverDark("hfd", PlayerStyle.HifiReceiver, true, R.string.theme_hifi_receiver_dark),
     PortableCdLight("cdl", PlayerStyle.PortableCd, false, R.string.theme_portable_cd_light),
-    PortableCdDark("cdd", PlayerStyle.PortableCd, true, R.string.theme_portable_cd_dark);
+    PortableCdDark("cdd", PlayerStyle.PortableCd, true, R.string.theme_portable_cd_dark),
+    ReelToReelLight("rrl", PlayerStyle.ReelToReel, false, R.string.theme_reel_to_reel_light),
+    ReelToReelDark("rrd", PlayerStyle.ReelToReel, true, R.string.theme_reel_to_reel_dark),
+    BoomboxLight("bbl", PlayerStyle.Boombox, false, R.string.theme_boombox_light),
+    BoomboxDark("bbd", PlayerStyle.Boombox, true, R.string.theme_boombox_dark),
+    DesktopSkinLight("dsl", PlayerStyle.DesktopSkin, false, R.string.theme_desktop_skin_light),
+    DesktopSkinDark("dsd", PlayerStyle.DesktopSkin, true, R.string.theme_desktop_skin_dark);
 
     val colorScheme: ColorScheme
         get() = when (this) {
@@ -49,6 +55,12 @@ enum class RetroTheme(
             HifiReceiverDark -> HifiReceiverDarkScheme
             PortableCdLight -> PortableCdLightScheme
             PortableCdDark -> PortableCdDarkScheme
+            ReelToReelLight -> ReelToReelLightScheme
+            ReelToReelDark -> ReelToReelDarkScheme
+            BoomboxLight -> BoomboxLightScheme
+            BoomboxDark -> BoomboxDarkScheme
+            DesktopSkinLight -> DesktopSkinLightScheme
+            DesktopSkinDark -> DesktopSkinDarkScheme
         }
 
     val playerTokens: PlayerTokens
@@ -63,6 +75,12 @@ enum class RetroTheme(
             HifiReceiverDark -> HifiReceiverDarkTokens
             PortableCdLight -> PortableCdLightTokens
             PortableCdDark -> PortableCdDarkTokens
+            ReelToReelLight -> ReelToReelLightTokens
+            ReelToReelDark -> ReelToReelDarkTokens
+            BoomboxLight -> BoomboxLightTokens
+            BoomboxDark -> BoomboxDarkTokens
+            DesktopSkinLight -> DesktopSkinLightTokens
+            DesktopSkinDark -> DesktopSkinDarkTokens
         }
 
     /** Same style, light or dark variant. */
@@ -84,7 +102,7 @@ data class RetroStyle(
     val theme: RetroTheme,
     val tokens: PlayerTokens,
     val displayFont: FontFamily,
-    /** v1.2 per-theme options (trace colour, dial glow, CD body). */
+    /** Per-theme options (trace colour, dial glow, CD body, skin display). */
     val options: ThemeOptions = ThemeOptions(),
 ) {
     val style: PlayerStyle get() = theme.style

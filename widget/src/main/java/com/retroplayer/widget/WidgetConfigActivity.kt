@@ -308,6 +308,9 @@ private fun MediumWidgetPreview(theme: RetroTheme, config: WidgetConfig, app: Ap
             is com.retroplayer.core.theme.ScopeTokens -> t.widgetInk to t.widgetInkVariant
             is com.retroplayer.core.theme.HifiTokens -> t.widgetInk to t.widgetInkVariant
             is com.retroplayer.core.theme.CdTokens -> t.widgetInk to t.widgetInkVariant
+            is com.retroplayer.core.theme.ReelTokens -> t.widgetInk to t.widgetInkVariant
+            is com.retroplayer.core.theme.BoomboxTokens -> t.widgetInk to t.widgetInkVariant
+            is com.retroplayer.core.theme.SkinTokens -> t.widgetInk to t.widgetInkVariant
         }
         Box(Modifier.size(w.dp, h.dp).clip(RoundedCornerShape(24.dp))) {
             Image(bg, null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)

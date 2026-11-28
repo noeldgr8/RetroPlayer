@@ -124,6 +124,7 @@ class SettingsRepository @Inject constructor(
         val SCOPE_TRACE = stringPreferencesKey("opt_studio_scope_trace")
         val DIAL_GLOW = stringPreferencesKey("opt_hifi_receiver_dial_glow")
         val CD_BODY = stringPreferencesKey("opt_portable_cd_body")
+        val SKIN_DISPLAY = stringPreferencesKey("opt_desktop_skin_display")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data.map { it.toSettings() }
@@ -157,6 +158,7 @@ class SettingsRepository @Inject constructor(
                 scopeTrace = enumOrDefault(this[Keys.SCOPE_TRACE], d.themeOptions.scopeTrace),
                 dialGlow = enumOrDefault(this[Keys.DIAL_GLOW], d.themeOptions.dialGlow),
                 cdBody = enumOrDefault(this[Keys.CD_BODY], d.themeOptions.cdBody),
+                skinDisplay = enumOrDefault(this[Keys.SKIN_DISPLAY], d.themeOptions.skinDisplay),
             ),
         )
     }
@@ -183,6 +185,7 @@ class SettingsRepository @Inject constructor(
         this[Keys.SCOPE_TRACE] = s.themeOptions.scopeTrace.name
         this[Keys.DIAL_GLOW] = s.themeOptions.dialGlow.name
         this[Keys.CD_BODY] = s.themeOptions.cdBody.name
+        this[Keys.SKIN_DISPLAY] = s.themeOptions.skinDisplay.name
     }
 
     private inline fun <reified E : Enum<E>> enumOrDefault(name: String?, default: E): E =

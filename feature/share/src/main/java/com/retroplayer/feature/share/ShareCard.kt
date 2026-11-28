@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
@@ -108,8 +109,9 @@ private fun CardContent(format: ShareFormat, state: PlayerUiState, u: Float) {
                 renderer.Hero(
                     state, d(slot.width), playing = true,
                     motion = PlayerMotion(SpinState(), ReelState(), animate = false),
-                    modifier = Modifier.offset(d(slot.x), d(slot.y)),
+                    modifier = Modifier.offset(d(slot.x), d(slot.y)).then(slot.height?.let { Modifier.height(d(it)) } ?: Modifier),
                 )
+                renderer.ShareExtras(state, story) { d(it) }
             }
         }
 

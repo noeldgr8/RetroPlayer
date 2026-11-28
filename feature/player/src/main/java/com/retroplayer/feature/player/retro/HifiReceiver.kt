@@ -419,10 +419,19 @@ private fun ellipsize(text: String, sizePx: Float, maxW: Float, typeface: androi
 // ---------------------------------------------------------------------------------------------
 // VU meter
 
+/** Colours for a VU meter face (Hi-Fi Receiver, Reel-to-Reel). */
+class VuPalette(val face: List<Color>, val ink: Color, val red: Color, val needle: Color, val dark: Boolean, val glow: Boolean = dark)
+
+fun HifiTokens.vuPalette(o: ThemeOptions) = VuPalette(meterFace(o), meterInk(o), meterRed, meterRed, isDark)
+
 @Composable
 fun HifiMeter(state: PlayerUiState, audio: PseudoAudio, animate: Boolean, left: Boolean, modifier: Modifier = Modifier) {
-    val t = hifiTokens()
-    val options = LocalRetroStyle.current.options
+    VuMeter(state, audio, animate, left, hifiTokens().vuPalette(LocalRetroStyle.current.options), modifier)
+}
+
+/** A VU meter on the Pseudo-Audio Engine, in any [palette]. */
+@Composable
+fun VuMeter(state: PlayerUiState, audio: PseudoAudio, animate: Boolean, left: Boolean, palette: VuPalette, modifier: Modifier = Modifier) {
     val playing = state.status == PlaybackStatus.Playing
     // Smoothed needle (120 ms) and falling to rest when not playing.
     val rest by animateFloatAsState(if (playing) 1f else 0f, tween(if (animate) 600 else 0), label = "meterWake")
@@ -433,23 +442,27 @@ fun HifiMeter(state: PlayerUiState, audio: PseudoAudio, animate: Boolean, left: 
             !animate -> REDUCED_METER_LEVEL * rest
             else -> audio.band(if (left) 0.4f else 1.7f, audio.time.value) * rest
         }
-        drawVuMeter(t, options, level, if (left) "L" else "R")
+        drawVuMeter(palette, level, if (left) "L" else "R")
     }
 }
 
 /** VU meter at the full DrawScope size (base 200 x 140). Shared with widgets and share cards. */
-fun DrawScope.drawVuMeter(t: HifiTokens, options: ThemeOptions, level: Float, channel: String) {
+fun DrawScope.drawVuMeter(t: HifiTokens, options: ThemeOptions, level: Float, channel: String) =
+    drawVuMeter(t.vuPalette(options), level, channel)
+
+/** VU meter in any palette at the full DrawScope size (base 200 x 140). */
+fun DrawScope.drawVuMeter(v: VuPalette, level: Float, channel: String) {
     val k = min(size.width / 200f, size.height / 140f)
     val ox = (size.width - 200f * k) / 2
     val oy = (size.height - 140f * k) / 2
     fun p(x: Float, y: Float) = Offset(ox + x * k, oy + y * k)
     val face = Rect(p(5f, 5f), p(195f, 135f))
-    drawRoundRect(Color.Black.copy(alpha = if (t.isDark) 0.6f else 0.3f), p(0f, 0f), Size(200f * k, 140f * k), CornerRadius(8f * k))
+    drawRoundRect(Color.Black.copy(alpha = if (v.dark) 0.6f else 0.3f), p(0f, 0f), Size(200f * k, 140f * k), CornerRadius(8f * k))
     drawRoundRect(
-        Brush.radialGradient(t.meterFace(options), center = face.center, radius = face.width * 0.7f),
+        Brush.radialGradient(v.face, center = face.center, radius = face.width * 0.7f),
         face.topLeft, face.size, CornerRadius(6f * k),
     )
-    val ink = t.meterInk(options)
+    val ink = v.ink
     val pivot = p(100f, 134f)
     val r = 100f * k
     fun at(deg: Float, rad: Float): Offset {
@@ -459,25 +472,25 @@ fun DrawScope.drawVuMeter(t: HifiTokens, options: ThemeOptions, level: Float, ch
     clipPath(roundRectPath(face, 6f * k)) {
         // Arc: ink from -50 to +16, red zone +16 to +50.
         drawArc(ink, -90f - 50f, 66f, false, Offset(pivot.x - r, pivot.y - r), Size(2 * r, 2 * r), style = Stroke(1.5f * k))
-        drawArc(t.meterRed, -90f + 16f, 34f, false, Offset(pivot.x - r, pivot.y - r), Size(2 * r, 2 * r), style = Stroke(5f * k))
+        drawArc(v.red, -90f + 16f, 34f, false, Offset(pivot.x - r, pivot.y - r), Size(2 * r, 2 * r), style = Stroke(5f * k))
         var a = -50f
         while (a <= 50f) {
-            drawLine(if (a > 16f) t.meterRed else ink, at(a, r), at(a, r + 6f * k), 1.2f * k)
+            drawLine(if (a > 16f) v.red else ink, at(a, r), at(a, r + 6f * k), 1.2f * k)
             a += 5f
         }
         val majors = listOf(-50f to "-20", -28f to "-10", -18f to "-7", -10f to "-5", 0f to "-3", 16f to "0", 50f to "+3")
         for ((deg, label) in majors) {
             val red = deg >= 16f
-            drawLine(if (red) t.meterRed else ink, at(deg, r), at(deg, r + 12f * k), 1.8f * k)
+            drawLine(if (red) v.red else ink, at(deg, r), at(deg, r + 12f * k), 1.8f * k)
             val lp = at(deg, r + 20f * k)
-            if (lp.y > face.top + 8f * k) drawDialText(label, lp.x, lp.y + 4f * k, 13f * k, if (red) t.meterRed else ink, CondensedBold, center = true)
+            if (lp.y > face.top + 8f * k) drawDialText(label, lp.x, lp.y + 4f * k, 13f * k, if (red) v.red else ink, CondensedBold, center = true)
         }
-        drawDialText("VU", pivot.x, p(100f, 96f).y, 18f * k, ink, CondensedBold, center = true, glow = t.isDark)
+        drawDialText("VU", pivot.x, p(100f, 96f).y, 18f * k, ink, CondensedBold, center = true, glow = v.dark)
         drawDialText(channel, p(14f, 126f).x, p(14f, 126f).y, 13f * k, ink, CondensedBold)
         // Needle: 2 dp, length 112, angle -50 + 90 x level... the design arc spans -50..+50.
         val angle = -50f + 100f * level.coerceIn(0f, 1f) * 0.9f
         drawLine(Color.Black.copy(alpha = 0.25f), pivot + Offset(1.5f * k, 1.5f * k), at(angle, 112f * k) + Offset(1.5f * k, 1.5f * k), 2f * k, StrokeCap.Round)
-        drawLine(t.meterRed, pivot, at(angle, 112f * k), 2f * k, StrokeCap.Round)
+        drawLine(v.needle, pivot, at(angle, 112f * k), 2f * k, StrokeCap.Round)
         drawCircle(Color.Black.copy(alpha = 0.6f), 7f * k, pivot)
     }
 }

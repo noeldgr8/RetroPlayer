@@ -58,3 +58,20 @@ private fun ensureContrast(color: Color, bg: Color, towardLight: Boolean): Color
     }
     return if (towardLight) Color.White else Color.Black
 }
+
+/**
+ * Boombox accent stripe (v1.3, 16.3): the dominant vivid colour of the art, or null when the
+ * art is too dark or too grey (the caller then uses the red fallback). Call off the main thread.
+ */
+fun vividAccent(bitmap: Bitmap): Color? {
+    val soft = if (bitmap.config == Bitmap.Config.HARDWARE) bitmap.copy(Bitmap.Config.ARGB_8888, false) else bitmap
+    val palette = Palette.from(soft).maximumColorCount(16).generate()
+    val hsl = FloatArray(3)
+    val candidates = listOfNotNull(palette.vibrantSwatch, palette.lightVibrantSwatch, palette.darkVibrantSwatch, palette.dominantSwatch)
+        .sortedByDescending { it.population }
+    for (s in candidates) {
+        ColorUtils.colorToHSL(s.rgb, hsl)
+        if (hsl[1] >= 0.35f && hsl[2] in 0.35f..0.78f) return Color(s.rgb)
+    }
+    return null
+}

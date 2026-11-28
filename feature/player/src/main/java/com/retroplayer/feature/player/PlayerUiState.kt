@@ -28,6 +28,8 @@ data class PlayerUiState(
     val status: PlaybackStatus = if (isPlaying) PlaybackStatus.Playing else PlaybackStatus.Paused,
     /** Stable track id; seeds the Pseudo-Audio Engine. */
     val trackKey: String = "$title|$artist|$album",
+    /** v1.3 Desktop Skin playlist: recent crate rows, newest first. */
+    val playlist: List<PlaylistRow> = emptyList(),
 ) {
     /** Nothing playing or no access: the hero shows its idle look. */
     val isIdle: Boolean
@@ -50,6 +52,10 @@ data class PlayerUiState(
     val artistLine: String
         get() = listOf(artist, album).filter { it.isNotBlank() }.joinToString(" · ")
 }
+
+/** One row of the Desktop Skin playlist (from the record crate). */
+@Immutable
+data class PlaylistRow(val title: String, val artist: String)
 
 /** Motion state owned by a ViewModel so rotation survives fold / unfold. */
 class PlayerMotion(

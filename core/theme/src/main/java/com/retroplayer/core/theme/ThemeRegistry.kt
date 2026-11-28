@@ -16,11 +16,11 @@ enum class ThemeCollection(
     Classics(R.string.collection_classics, 2, emptyList()),
     StudioHifi(
         R.string.collection_studio_hifi, 4,
-        listOf(R.string.upcoming_reel_to_reel, R.string.upcoming_synth_drum),
+        listOf(R.string.upcoming_synth_drum),
     ),
     EightiesNineties(
         R.string.collection_80s_90s, 4,
-        listOf(R.string.upcoming_boombox, R.string.upcoming_desktop_skin, R.string.upcoming_pocket_handheld),
+        listOf(R.string.upcoming_pocket_handheld),
     ),
     GoldenAge(
         R.string.collection_golden_age, 3,
@@ -40,12 +40,16 @@ enum class DialGlow { BlueGreen, Amber }
 /** Portable CD "Light body colour". */
 enum class CdBody { Silver, Lilac, Mint }
 
+/** Desktop Skin "Display colour" (v1.3): green (light) or cyan (dark) by default, or orange. */
+enum class SkinDisplay { Default, Orange }
+
 /** Per-theme options (15.1). Each persists on its own, whichever theme is selected. */
 @Immutable
 data class ThemeOptions(
     val scopeTrace: ScopeTrace = ScopeTrace.Green,
     val dialGlow: DialGlow = DialGlow.BlueGreen,
     val cdBody: CdBody = CdBody.Silver,
+    val skinDisplay: SkinDisplay = SkinDisplay.Default,
 )
 
 /** How playback looks to the hero objects (15.0). */

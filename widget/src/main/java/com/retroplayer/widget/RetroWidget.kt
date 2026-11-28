@@ -153,10 +153,13 @@ private fun WidgetContent(
         nowPlaying?.art?.let { AlbumPalettes.derive(it, nowPlaying.albumKey) }
     }
     val look = if (mode == WidgetMode.Empty) ObjectLook.Default else app.lookFor(palette)
+    // v1.3 Boombox accent stripe: the art's vivid colour (red fallback in the art code).
+    val accent = remember(nowPlaying?.art) { nowPlaying?.art?.let { runCatching { com.retroplayer.core.theme.vividAccent(it) }.getOrNull() } }
     val background = renderer.background(
         layout, theme, art, progress, theme.colorScheme.primaryContainer, look, nowPlaying?.title,
         options = app.themeOptions, trackKey = nowPlaying?.trackId,
         artist = nowPlaying?.artist, durationMs = nowPlaying?.durationMs ?: 0, trackNumber = nowPlaying?.trackNumber,
+        accent = accent,
     )
 
     val (ink, inkVariant, track) = when (val t = theme.playerTokens) {
@@ -165,6 +168,9 @@ private fun WidgetContent(
         is com.retroplayer.core.theme.ScopeTokens -> Triple(t.widgetInk, t.widgetInkVariant, theme.colorScheme.outlineVariant)
         is com.retroplayer.core.theme.HifiTokens -> Triple(t.widgetInk, t.widgetInkVariant, theme.colorScheme.outlineVariant)
         is com.retroplayer.core.theme.CdTokens -> Triple(t.widgetInk, t.widgetInkVariant, theme.colorScheme.outlineVariant)
+        is com.retroplayer.core.theme.ReelTokens -> Triple(t.widgetInk, t.widgetInkVariant, theme.colorScheme.outlineVariant)
+        is com.retroplayer.core.theme.BoomboxTokens -> Triple(t.widgetInk, t.widgetInkVariant, theme.colorScheme.outlineVariant)
+        is com.retroplayer.core.theme.SkinTokens -> Triple(t.widgetInk, t.widgetInkVariant, theme.colorScheme.outlineVariant)
     }
 
     Box(
@@ -222,7 +228,7 @@ private fun WidgetContent(
                 else -> false
             }
             val label = context.getString(spot.control.labelRes)
-            val bitmap = renderer.control(spot, theme, pressed, playing, primary, label, app.themeOptions)
+            val bitmap = renderer.control(spot, theme, pressed, playing, primary, label, app.themeOptions, accent)
             At(spot.face.x - spot.margin, spot.face.y - spot.margin) {
                 Image(
                     provider = ImageProvider(bitmap),

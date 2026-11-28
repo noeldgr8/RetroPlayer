@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.sp
 import com.retroplayer.app.R
 import com.retroplayer.core.settings.LightDark
 import com.retroplayer.core.theme.CdBody
+import com.retroplayer.core.theme.SkinDisplay
 import com.retroplayer.core.theme.DialGlow
 import com.retroplayer.core.theme.LocalRetroStyle
 import com.retroplayer.core.theme.PlayerStyle
@@ -316,6 +317,10 @@ private fun OptionsCard(family: PlayerStyle, options: ThemeOptions, onChange: (T
             OptionChip(R.string.opt_silver, options.cdBody == CdBody.Silver) { onChange(options.copy(cdBody = CdBody.Silver)) },
             OptionChip(R.string.opt_lilac, options.cdBody == CdBody.Lilac) { onChange(options.copy(cdBody = CdBody.Lilac)) },
             OptionChip(R.string.opt_mint, options.cdBody == CdBody.Mint) { onChange(options.copy(cdBody = CdBody.Mint)) },
+        )
+        PlayerStyle.DesktopSkin -> R.string.opt_display_colour to listOf(
+            OptionChip(R.string.opt_green_cyan, options.skinDisplay == SkinDisplay.Default) { onChange(options.copy(skinDisplay = SkinDisplay.Default)) },
+            OptionChip(R.string.opt_orange, options.skinDisplay == SkinDisplay.Orange) { onChange(options.copy(skinDisplay = SkinDisplay.Orange)) },
         )
         else -> return
     }

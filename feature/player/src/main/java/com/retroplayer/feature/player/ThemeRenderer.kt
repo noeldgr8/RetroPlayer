@@ -42,10 +42,17 @@ interface ThemeRenderer {
      */
     @Composable
     fun Hero(state: PlayerUiState?, width: Dp, playing: Boolean, motion: PlayerMotion, modifier: Modifier)
+
+    /**
+     * Extra frozen parts some themes put on the share cards beside the hero (v1.3: the reel
+     * deck's meters, the boombox EQ). [d] turns card design units into dp.
+     */
+    @Composable
+    fun ShareExtras(state: PlayerUiState, story: Boolean, d: (Float) -> Dp) {}
 }
 
-/** x, y and width of a hero on a share card, in card design units. */
-data class HeroSlot(val x: Float, val y: Float, val width: Float)
+/** x, y and width (and optionally height) of a hero on a share card, in card design units. */
+data class HeroSlot(val x: Float, val y: Float, val width: Float, val height: Float? = null)
 
 /** The registry. Families without a renderer yet are not offered in the picker. */
 object ThemeRenderers {
@@ -55,6 +62,9 @@ object ThemeRenderers {
         PlayerStyle.StudioScope to StudioScopeRenderer,
         PlayerStyle.HifiReceiver to HifiReceiverRenderer,
         PlayerStyle.PortableCd to PortableCdRenderer,
+        PlayerStyle.ReelToReel to ReelToReelRenderer,
+        PlayerStyle.Boombox to BoomboxRenderer,
+        PlayerStyle.DesktopSkin to DesktopSkinRenderer,
     )
 
     fun of(style: PlayerStyle): ThemeRenderer = renderers[style] ?: VinylRenderer

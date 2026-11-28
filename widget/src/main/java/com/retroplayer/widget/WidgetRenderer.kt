@@ -63,6 +63,7 @@ class WidgetRenderer(private val context: Context) {
         artist: String? = null,
         durationMs: Long = 0,
         trackNumber: Int? = null,
+        accent: Color? = null,
     ): Bitmap = render(layout.wDp, layout.hDp) {
         val playing = layout.mode == WidgetMode.Playing
         val idle = layout.mode == WidgetMode.Empty
@@ -95,7 +96,7 @@ class WidgetRenderer(private val context: Context) {
                     drawKeyWell(t, androidx.compose.ui.geometry.Rect(Offset(w.x, w.y), Size(w.w, w.h)))
                 }
             }
-            // v1.2 themes (15.6).
+            // v1.2 and v1.3 themes (15.6, 16.6).
             else -> drawRetroWidgetBackground(
                 layout, t, options, trackKey, progress,
                 noSignal = context.getString(com.retroplayer.feature.player.R.string.scope_no_signal),
@@ -107,6 +108,9 @@ class WidgetRenderer(private val context: Context) {
                 noStation = context.getString(com.retroplayer.feature.player.R.string.hifi_no_station),
                 noDisc = context.getString(com.retroplayer.feature.player.R.string.cd_no_disc),
                 trackNumber = trackNumber,
+                noMedia = context.getString(com.retroplayer.feature.player.R.string.skin_no_media),
+                accent = accent,
+                measurer = measurer,
             )
         }
     }
@@ -120,8 +124,9 @@ class WidgetRenderer(private val context: Context) {
         pressedInk: Color,
         label: String,
         options: ThemeOptions = ThemeOptions(),
+        accent: Color? = null,
     ): Bitmap {
-        val key = "${theme.id}|$options|${spot.control}|${spot.control}|${spot.face.w.roundToInt()}x${spot.face.h.roundToInt()}|$pressed|$playing|${pressedInk.value}|$label"
+        val key = "${theme.id}|${accent?.value}|$options|${spot.control}|${spot.control}|${spot.face.w.roundToInt()}x${spot.face.h.roundToInt()}|$pressed|$playing|${pressedInk.value}|$label"
         controlCache.get(key)?.let { return it }
         val m = spot.margin
         val bmp = render(spot.face.w + 2 * m, spot.face.h + 2 * m) {
@@ -140,7 +145,7 @@ class WidgetRenderer(private val context: Context) {
                     pressedInk = pressedInk,
                     textMeasurer = measurer,
                 )
-                else -> drawRetroControl(t, options, spot.control, spot.face.w, spot.face.h, m, pressed, playing)
+                else -> drawRetroControl(t, options, spot.control, spot.face.w, spot.face.h, m, pressed, playing, accent)
             }
         }
         controlCache.put(key, bmp)

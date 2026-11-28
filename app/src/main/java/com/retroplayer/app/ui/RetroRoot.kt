@@ -61,6 +61,7 @@ import com.retroplayer.feature.player.PlayerActions
 import com.retroplayer.feature.player.PlayerMotion
 import com.retroplayer.feature.player.PlayerScreen
 import com.retroplayer.feature.player.PlayerUiState
+import com.retroplayer.feature.player.PlaylistRow
 import com.retroplayer.feature.player.selectPlayerLayout
 import kotlinx.coroutines.delay
 
@@ -264,6 +265,14 @@ private fun PlayerRoute(
     }
     val art = remember(np.art) { np.art?.asImageBitmap() }
     val look by vm.look.collectAsStateWithLifecycle()
+    // Desktop Skin playlist window: recent crate rows (only read by that theme).
+    val crate by vm.crate.collectAsStateWithLifecycle()
+    val playlist = remember(crate) {
+        crate.sortedByDescending { it.startedAt }
+            .distinctBy { it.title to it.artist }
+            .take(PLAYLIST_ROWS)
+            .map { PlaylistRow(it.title, it.artist) }
+    }
     val state = PlayerUiState(
         title = np.title,
         artist = np.artist,
@@ -285,6 +294,7 @@ private fun PlayerRoute(
             else -> PlaybackStatus.Paused
         },
         trackKey = np.trackId,
+        playlist = playlist,
     )
     val actions = remember(vm, onSettings, onCrate) {
         PlayerActions(
@@ -325,6 +335,8 @@ private fun PlayerRoute(
 }
 
 /** Idle or permission-missing for a v1.2 theme: its own player with the status look (15.5). */
+private const val PLAYLIST_ROWS = 8
+
 @Composable
 private fun ThemedStatusRoute(
     status: PlaybackStatus,

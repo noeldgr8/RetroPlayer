@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 
 /**
- * v1.2 Material 3 schemes (design-tokens.json > v1_2.themes.*.m3). Listed roles are used as
+ * v1.2 and v1.3 Material 3 schemes (design-tokens.json > v1_2 / v1_3 .themes.*.m3). Listed roles are used as
  * given; the rest are derived from them so chrome stays in the theme's palette: secondary and
  * tertiary follow primary, and the surface container ladder steps from surface toward
  * onSurface around the listed surfaceContainer.
@@ -86,4 +86,36 @@ internal val PortableCdLightScheme = retroScheme(
 internal val PortableCdDarkScheme = retroScheme(
     true, 0xFF6FB7FF, 0xFF00315B, 0xFF004880, 0xFFD2E4FF,
     0xFF0E0F13, 0xFF16181D, 0xFF1F2128, 0xFFE3E2E9, 0xFFC5C6D0, 0xFF8F909A, 0xFF45464F,
+)
+
+// v1.3 (design-tokens.json > v1_3.themes.*.m3)
+
+internal val ReelToReelLightScheme = retroScheme(
+    false, 0xFF7A4520, 0xFFFFFFFF, 0xFFFFDCC4, 0xFF2E1500,
+    0xFFEEEEEC, 0xFFF7F7F5, 0xFFE4E4E1, 0xFF1B1B1B, 0xFF46474A, 0xFF76777A, 0xFFC6C6C3,
+)
+
+internal val ReelToReelDarkScheme = retroScheme(
+    true, 0xFFFFC56B, 0xFF422C00, 0xFF5E4100, 0xFFFFDEA8,
+    0xFF0E0E0E, 0xFF171717, 0xFF1F1F1F, 0xFFE6E4E0, 0xFFC8C6C2, 0xFF919090, 0xFF474746,
+)
+
+internal val BoomboxLightScheme = retroScheme(
+    false, 0xFFB42A2A, 0xFFFFFFFF, 0xFFFFDAD6, 0xFF410002,
+    0xFFEDEDEE, 0xFFF8F8F9, 0xFFE2E3E5, 0xFF1A1B1D, 0xFF45474B, 0xFF76777B, 0xFFC6C7CA,
+)
+
+internal val BoomboxDarkScheme = retroScheme(
+    true, 0xFFFF7A72, 0xFF5C0005, 0xFF8C1D18, 0xFFFFDAD6,
+    0xFF0C0C0D, 0xFF151516, 0xFF1D1E20, 0xFFE5E5E7, 0xFFC6C7CA, 0xFF909194, 0xFF45474B,
+)
+
+internal val DesktopSkinLightScheme = retroScheme(
+    false, 0xFF0A246A, 0xFFFFFFFF, 0xFFD6E2FF, 0xFF001A43,
+    0xFFE4E6EA, 0xFFF1F2F5, 0xFFDADDE2, 0xFF1A1C20, 0xFF43474E, 0xFF74777F, 0xFFC3C6CE,
+)
+
+internal val DesktopSkinDarkScheme = retroScheme(
+    true, 0xFF4FE3FF, 0xFF00363F, 0xFF004E5A, 0xFFA7EEFF,
+    0xFF0F1114, 0xFF171A1E, 0xFF20242A, 0xFFE1E3E8, 0xFFC2C6CE, 0xFF8B9098, 0xFF43474E,
 )
