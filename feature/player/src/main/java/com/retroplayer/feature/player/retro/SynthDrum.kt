@@ -387,10 +387,16 @@ fun SynthSteps(
                         .offset(pitch * col, pitch * row)
                         .size(s)
                         .semantics(mergeDescendants = true) { contentDescription = desc }
-                        .clickable(enabled = canSeek, role = Role.Button, interactionSource = remember { MutableInteractionSource() }, indication = null) {
-                            view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
-                            onSeek?.invoke((i.toFloat() / STEPS * state.durationMs).toLong())
-                        }
+                        // Only a live seek control takes touches: a disabled clickable still swallows
+                        // them, which would block the picker card behind the thumbnail.
+                        .then(
+                            if (canSeek) {
+                                Modifier.clickable(role = Role.Button, interactionSource = null, indication = null) {
+                                    view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                                    onSeek?.invoke((i.toFloat() / STEPS * state.durationMs).toLong())
+                                }
+                            } else Modifier,
+                        )
                         .drawBehind { drawSynthCap(t, i, fill, led, chase.flash.value) },
                 )
                 if (!grid) {

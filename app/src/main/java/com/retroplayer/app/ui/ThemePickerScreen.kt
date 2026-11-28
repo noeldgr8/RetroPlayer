@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -306,6 +307,15 @@ private fun FamilyCard(
                         renderer.Thumb(width, motion = still, modifier = Modifier)
                     }
                 }
+                // A thumbnail is a picture, not a control: this layer takes every tap on it and
+                // selects the card, whatever touch handling the theme's parts have.
+                Box(
+                    Modifier.matchParentSize().clickable(
+                        interactionSource = null,
+                        indication = null,
+                        onClick = onClick,
+                    ),
+                )
             }
             Text(
                 stringResource(family.nameRes),

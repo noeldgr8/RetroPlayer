@@ -513,7 +513,8 @@ private fun JukeDome(state: PlayerUiState, m: JukeMotion, animate: Boolean, modi
     Canvas(
         modifier
             .semantics { contentDescription = desc }
-            .clickable(enabled = state.art != null && !state.isIdle, interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = openArt),
+            // No art (picker samples, idle): no click target, so taps reach whatever is behind.
+            .then(if (state.art != null && !state.isIdle) Modifier.clickable(interactionSource = null, indication = null, onClick = openArt) else Modifier),
     ) {
         drawJukeDome(
             t, state.art, m.oldArt, m.recordAngle, m.swap, reduced = !animate, idle = state.isIdle,
