@@ -73,7 +73,6 @@ private enum class Page(val parent: Page?) {
     Main(null),
     Settings(Main),
     Theme(Settings),
-    Style(Settings),
     Crate(Main),
 }
 
@@ -133,34 +132,28 @@ fun RetroRoot(vm: PlayerViewModel, hinge: HingePx?) {
                             sourceLabel = sourceLabel(vm, settings.preferredSource),
                             onBack = { page = Page.Main },
                             onOpenTheme = { page = Page.Theme },
-                            onOpenStyle = { page = Page.Style },
                             onClearCrate = vm::clearCrate,
                             onChooseSource = { showSources = true },
                             onUpdate = vm::updateSettings,
                         )
-                        Page.Theme -> ThemePickerScreen(
-                            current = theme,
-                            lightDark = settings.lightDark,
-                            options = settings.themeOptions,
-                            tintFromArt = settings.tintFromArt,
-                            animate = animate,
-                            onBack = { page = Page.Settings },
-                            onPickFamily = { family -> vm.updateSettings { it.copy(theme = RetroTheme.of(family, theme.isDark)) } },
-                            onLightDark = { mode -> vm.updateSettings { it.copy(lightDark = mode) } },
-                            onOptions = { o -> vm.updateSettings { it.copy(themeOptions = o) } },
-                            onTintFromArt = { on -> vm.updateSettings { it.copy(tintFromArt = on) } },
-                        )
-                        Page.Style -> {
+                        Page.Theme -> {
+                            // The preview shows the current album, so record finishes and tape shells show live.
                             val look by vm.look.collectAsStateWithLifecycle()
-                            val art = remember(nowPlaying?.art) { nowPlaying?.art?.asImageBitmap() }
-                            StyleScreen(
+                            val previewArt = remember(nowPlaying?.art) { nowPlaying?.art?.asImageBitmap() }
+                            val preview = nowPlaying?.let { np ->
+                                PlayerUiState(
+                                    title = np.title, artist = np.artist, album = np.album, sourceLabel = np.sourceLabel,
+                                    art = previewArt, isPlaying = true, positionMs = np.estimatedPositionMs(),
+                                    durationMs = np.durationMs, look = look, trackNumber = np.trackNumber, trackKey = np.trackId,
+                                )
+                            }
+                            ThemePickerScreen(
+                                current = theme,
                                 settings = settings,
-                                theme = theme,
-                                look = look,
-                                art = art,
-                                songTitle = nowPlaying?.title,
+                                preview = preview,
                                 animate = animate,
                                 onBack = { page = Page.Settings },
+                                onPickFamily = { family -> vm.updateSettings { it.copy(theme = RetroTheme.of(family, theme.isDark)) } },
                                 onUpdate = vm::updateSettings,
                             )
                         }

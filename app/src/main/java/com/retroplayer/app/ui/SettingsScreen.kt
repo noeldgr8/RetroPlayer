@@ -62,7 +62,6 @@ fun SettingsScreen(
     sourceLabel: String,
     onBack: () -> Unit,
     onOpenTheme: () -> Unit,
-    onOpenStyle: () -> Unit,
     onClearCrate: () -> Unit,
     onChooseSource: () -> Unit,
     onUpdate: ((AppSettings) -> AppSettings) -> Unit,
@@ -79,12 +78,6 @@ fun SettingsScreen(
                     stringResource(R.string.light_and_dark),
                     stringResource(settings.lightDark.labelRes()),
                     onClick = { dialog = SettingsDialog.LightDark },
-                )
-                NavRow(
-                    stringResource(R.string.style_title),
-                    styleSummary(settings),
-                    onClick = onOpenStyle,
-                    new = true,
                 )
                 SwitchRow(
                     stringResource(R.string.wallpaper_colours),
@@ -327,23 +320,4 @@ private fun <T> SegmentRow(title: String, options: List<Pair<T, Int>>, selected:
             }
         }
     }
-}
-
-/** e.g. "Automatic · song name label off". */
-@Composable
-private fun styleSummary(s: AppSettings): String {
-    val records = when (s.recordMode) {
-        RecordMode.Automatic -> stringResource(R.string.style_auto)
-        RecordMode.AlwaysClassic -> stringResource(R.string.style_always_classic)
-        RecordMode.Favourite -> stringResource(
-            when (s.favouriteFinish) {
-                VinylFinish.Classic -> R.string.finish_classic
-                VinylFinish.Translucent -> R.string.finish_translucent
-                VinylFinish.Marble -> R.string.finish_marble
-                VinylFinish.Splatter -> R.string.finish_splatter
-                VinylFinish.Picture -> R.string.finish_picture
-            },
-        )
-    }
-    return stringResource(R.string.style_summary, records, stringResource(if (s.songLabel) R.string.on else R.string.off))
 }

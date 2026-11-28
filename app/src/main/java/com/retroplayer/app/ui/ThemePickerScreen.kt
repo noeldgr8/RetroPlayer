@@ -1,5 +1,15 @@
 package com.retroplayer.app.ui
 
+import com.retroplayer.feature.player.PlayerUiState
+import com.retroplayer.core.theme.CassetteShell
+import com.retroplayer.core.theme.VinylFinish
+import com.retroplayer.core.settings.LabelChoice
+import com.retroplayer.core.settings.CassetteMode
+import com.retroplayer.core.settings.RecordMode
+import com.retroplayer.core.settings.AppSettings
+import androidx.compose.material3.Switch
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -76,16 +86,16 @@ import com.retroplayer.feature.player.rememberSpinState
 @Composable
 fun ThemePickerScreen(
     current: RetroTheme,
-    lightDark: LightDark,
-    options: ThemeOptions,
-    tintFromArt: Boolean,
+    settings: AppSettings,
+    /** What is playing, for a live preview (null: the theme's sample). */
+    preview: PlayerUiState?,
     animate: Boolean,
     onBack: () -> Unit,
     onPickFamily: (PlayerStyle) -> Unit,
-    onLightDark: (LightDark) -> Unit,
-    onOptions: (ThemeOptions) -> Unit,
-    onTintFromArt: (Boolean) -> Unit,
+    onUpdate: ((AppSettings) -> AppSettings) -> Unit,
 ) {
+    val options = settings.themeOptions
+    val onOptions: (ThemeOptions) -> Unit = { o -> onUpdate { it.copy(themeOptions = o) } }
     val motion = PlayerMotion(rememberSpinState(), rememberReelState(), animate)
     Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.widthIn(max = MaxContentWidth).fillMaxSize()) {
@@ -94,17 +104,23 @@ fun ThemePickerScreen(
                 AllFreeBadge(Modifier.padding(end = 20.dp))
             }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
-                PreviewCard(current, motion, Modifier.padding(horizontal = 16.dp))
-                LightDarkRow(lightDark, onLightDark, Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp))
+                PreviewCard(current, preview, motion, Modifier.padding(horizontal = 16.dp))
+                LightDarkRow(settings.lightDark, { mode -> onUpdate { it.copy(lightDark = mode) } }, Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp))
                 for (collection in ThemeCollection.entries) {
                     CollectionSection(collection, current, options, onPickFamily)
                 }
-                OptionsCard(current.style, options, onOptions, Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp))
+                val optionsModifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)
+                when (current.style) {
+                    // Record finish and tape shell (EN-01) live here like every theme's options.
+                    PlayerStyle.Vinyl -> RecordOptionsCard(settings, onUpdate, optionsModifier)
+                    PlayerStyle.Cassette -> TapeOptionsCard(settings, onUpdate, optionsModifier)
+                    else -> OptionsCard(current.style, options, onOptions, optionsModifier)
+                }
                 SwitchRow(
                     stringResource(R.string.tint_from_art),
                     stringResource(R.string.tint_from_art_supporting),
-                    checked = tintFromArt,
-                    onChange = onTintFromArt,
+                    checked = settings.tintFromArt,
+                    onChange = { on -> onUpdate { it.copy(tintFromArt = on) } },
                 )
             }
         }
@@ -127,7 +143,7 @@ private fun AllFreeBadge(modifier: Modifier = Modifier) {
 
 /** The selected theme's hero, playing (210 tall, corner 28, surfaceContainer). */
 @Composable
-private fun PreviewCard(theme: RetroTheme, motion: PlayerMotion, modifier: Modifier = Modifier) {
+private fun PreviewCard(theme: RetroTheme, preview: PlayerUiState?, motion: PlayerMotion, modifier: Modifier = Modifier) {
     val renderer = ThemeRenderers.of(theme.style)
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
@@ -136,7 +152,7 @@ private fun PreviewCard(theme: RetroTheme, motion: PlayerMotion, modifier: Modif
     ) {
         BoxWithConstraints(contentAlignment = Alignment.Center) {
             val width = heroWidth(maxWidth - 48.dp, 178.dp, renderer.heroAspect)
-            renderer.Hero(null, width, playing = true, motion = motion, modifier = Modifier)
+            renderer.Hero(preview, width, playing = true, motion = motion, modifier = Modifier)
         }
     }
 }
@@ -324,26 +340,113 @@ private fun OptionsCard(family: PlayerStyle, options: ThemeOptions, onChange: (T
         )
         else -> return
     }
+    OptionsSurface(modifier) { ChipGroup(title, chips) }
+}
+
+/** Vinyl: the record finish (EN-01). Automatic gives each album its own finish. */
+@Composable
+private fun RecordOptionsCard(s: AppSettings, onUpdate: ((AppSettings) -> AppSettings) -> Unit, modifier: Modifier = Modifier) {
+    fun fav(f: VinylFinish) = s.recordMode == RecordMode.Favourite && s.favouriteFinish == f
+    fun pick(f: VinylFinish) = OptionChip(finishLabel(f), fav(f)) { onUpdate { it.copy(recordMode = RecordMode.Favourite, favouriteFinish = f) } }
+    val chips = listOf(
+        OptionChip(R.string.style_auto, s.recordMode == RecordMode.Automatic) { onUpdate { it.copy(recordMode = RecordMode.Automatic) } },
+        OptionChip(R.string.finish_classic_black, s.recordMode == RecordMode.AlwaysClassic || fav(VinylFinish.Classic)) {
+            onUpdate { it.copy(recordMode = RecordMode.AlwaysClassic) }
+        },
+        pick(VinylFinish.Translucent),
+        pick(VinylFinish.Marble),
+        pick(VinylFinish.Splatter),
+        pick(VinylFinish.Picture),
+    )
+    OptionsSurface(modifier) {
+        ChipGroup(R.string.opt_record_finish, chips, supporting = R.string.opt_record_finish_sub)
+    }
+}
+
+private fun finishLabel(f: VinylFinish) = when (f) {
+    VinylFinish.Classic -> R.string.finish_classic
+    VinylFinish.Translucent -> R.string.finish_translucent
+    VinylFinish.Marble -> R.string.finish_marble
+    VinylFinish.Splatter -> R.string.finish_splatter
+    VinylFinish.Picture -> R.string.finish_picture
+}
+
+/** Cassette: the tape shell and the optional song-name label (EN-01). */
+@Composable
+private fun TapeOptionsCard(s: AppSettings, onUpdate: ((AppSettings) -> AppSettings) -> Unit, modifier: Modifier = Modifier) {
+    fun fav(shell: CassetteShell) = s.cassetteMode == CassetteMode.Favourite && s.favouriteShell == shell
+    fun pick(shell: CassetteShell, label: Int) = OptionChip(label, fav(shell)) {
+        onUpdate { it.copy(cassetteMode = CassetteMode.Favourite, favouriteShell = shell) }
+    }
+    val shells = listOf(
+        OptionChip(R.string.style_auto, s.cassetteMode == CassetteMode.Automatic) { onUpdate { it.copy(cassetteMode = CassetteMode.Automatic) } },
+        OptionChip(R.string.shell_clear, s.cassetteMode == CassetteMode.AlwaysClear || fav(CassetteShell.Clear)) {
+            onUpdate { it.copy(cassetteMode = CassetteMode.AlwaysClear) }
+        },
+        pick(CassetteShell.Black, R.string.shell_black),
+        pick(CassetteShell.White, R.string.shell_white),
+        pick(CassetteShell.Tinted, R.string.shell_tinted),
+    )
+    val labels = listOf(
+        LabelChoice.Automatic to R.string.style_auto,
+        LabelChoice.Ruled to R.string.label_ruled,
+        LabelChoice.Printed to R.string.label_printed,
+        LabelChoice.Handwritten to R.string.label_handwritten,
+    ).map { (c, label) -> OptionChip(label, s.labelChoice == c) { onUpdate { it.copy(labelChoice = c) } } }
+    OptionsSurface(modifier) {
+        ChipGroup(R.string.opt_tape_shell, shells, supporting = R.string.opt_tape_shell_sub)
+        Row(
+            Modifier.fillMaxWidth().padding(top = 16.dp).heightIn(min = 48.dp)
+                .toggleable(value = s.songLabel, role = Role.Switch) { on -> onUpdate { it.copy(songLabel = on) } },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.song_label), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                Text(stringResource(R.string.song_label_sub), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Switch(checked = s.songLabel, onCheckedChange = null)
+        }
+        if (s.songLabel) ChipGroup(null, labels)
+    }
+}
+
+/** The rounded container every theme's options sit in. */
+@Composable
+private fun OptionsSurface(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(20.dp), modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-            Text(stringResource(title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
-            FlowRow(Modifier.padding(top = 10.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (chip in chips) {
-                    FilterChip(
-                        selected = chip.selected,
-                        onClick = chip.onClick,
-                        label = { Text(stringResource(chip.label)) },
-                        leadingIcon = if (chip.selected) {
-                            { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.heightIn(max = 18.dp)) }
-                        } else null,
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        ),
-                        modifier = Modifier.height(36.dp),
-                    )
-                }
+        Column(Modifier.padding(16.dp), content = content)
+    }
+}
+
+/** A titled row of single-choice chips. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ChipGroup(title: Int?, chips: List<OptionChip>, supporting: Int? = null) {
+    Column {
+        if (title != null) Text(stringResource(title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+        if (supporting != null) {
+            Text(stringResource(supporting), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        FlowRow(
+            Modifier.padding(top = 10.dp).selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            for (chip in chips) {
+                FilterChip(
+                    selected = chip.selected,
+                    onClick = chip.onClick,
+                    label = { Text(stringResource(chip.label)) },
+                    leadingIcon = if (chip.selected) {
+                        { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.heightIn(max = 18.dp)) }
+                    } else null,
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ),
+                    modifier = Modifier.height(36.dp),
+                )
             }
         }
     }

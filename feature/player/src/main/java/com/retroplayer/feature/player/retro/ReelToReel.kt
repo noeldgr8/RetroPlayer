@@ -203,6 +203,8 @@ class ReelMotion {
     var angleR by mutableFloatStateOf(0f)
     /** Extra counter units wound on during an FF / REW burst. */
     var counterExtra by mutableFloatStateOf(0f)
+    /** Track position advanced every frame between the 4 Hz position updates (-1: not running). */
+    var tapeMs by mutableFloatStateOf(-1f)
     /** -1 (REW), +1 (FF) while a burst runs, else 0. */
     var fastSign by mutableIntStateOf(0)
     internal var lastFastAt = 0L
@@ -233,6 +235,7 @@ fun rememberReelMotion(state: PlayerUiState, animate: Boolean): ReelMotion {
         if (!animate) {
             speed.snapTo(0f)
             m.counterExtra = 0f
+            m.tapeMs = -1f
             if (m.fastSign != 0) m.fastSign = 0
             return@LaunchedEffect
         }
@@ -247,14 +250,24 @@ fun rememberReelMotion(state: PlayerUiState, animate: Boolean): ReelMotion {
         }
     }
     val progress by rememberUpdatedState(state.progress)
+    val positionMs by rememberUpdatedState(state.positionMs)
+    val running by rememberUpdatedState(state.status == PlaybackStatus.Playing)
     LaunchedEffect(animate) {
         if (!animate) return@LaunchedEffect
         var last = -1L
         while (true) {
             withFrameNanos { now ->
                 val v = speed.value
+                val dt = if (last >= 0) (now - last) / 1_000_000_000f else 0f
+                // Smooth tape position for the counter: runs on the frame clock, and resyncs on
+                // seeks and track changes (when it drifts more than 0.7 s from the reported one).
+                val reported = positionMs.toFloat()
+                m.tapeMs = when {
+                    m.tapeMs < 0f || abs(m.tapeMs - reported) > 700f -> reported
+                    running -> m.tapeMs + dt * 1000f
+                    else -> m.tapeMs
+                }
                 if (last >= 0 && v != 0f) {
-                    val dt = (now - last) / 1_000_000_000f
                     val p = progress
                     val rL = packDiameter(1 - p) / 2
                     val rR = packDiameter(p) / 2
@@ -472,14 +485,15 @@ private fun DrawScope.drawEngraved(text: String, at: Offset, sizePx: Float, colo
 
 /** Counter value: seconds x 2.4 plus whatever an FF / REW burst wound on. */
 private fun counterValue(state: PlayerUiState, reels: ReelMotion): Float =
-    if (state.isIdle) 0f else (state.positionMs / 1000f * COUNTER_PER_SEC + reels.counterExtra).let { ((it % 10_000f) + 10_000f) % 10_000f }
+    if (state.isIdle) 0f else ((if (reels.tapeMs >= 0f) reels.tapeMs else state.positionMs.toFloat()) / 1000f * COUNTER_PER_SEC + reels.counterExtra).let { ((it % 10_000f) + 10_000f) % 10_000f }
 
 @Composable
-private fun TapeCounter(value: Float, modifier: Modifier = Modifier) {
+/** [value] is read while drawing, so the drums roll every frame without recomposing. */
+private fun TapeCounter(value: () -> Float, described: Float, modifier: Modifier = Modifier) {
     val t = reelTokens()
-    val desc = stringResource(R.string.reel_counter_desc, "%04d".format(value.toInt()))
+    val desc = stringResource(R.string.reel_counter_desc, "%04d".format(described.toInt()))
     Canvas(modifier.semantics { contentDescription = desc }) {
-        drawTapeCounter(t, value)
+        drawTapeCounter(t, value())
     }
 }
 
@@ -505,9 +519,10 @@ fun DrawScope.drawTapeCounter(t: ReelTokens, value: Float) {
             val digit = floor(v).toInt() % 10
             // Odometer roll: a drum turns only while every drum to its right shows 9.
             val lowRest = value % place
-            // Drums snap over in the last 30% of each count so the digits stay readable.
+            // Drums roll over (eased) in the last 35% of each count, so digits rest readable between.
             val raw = if (i == 3) value - floor(value) else if (lowRest >= place - 1f) lowRest - (place - 1f) else 0f
-            val frac = ((raw - 0.7f) / 0.3f).coerceIn(0f, 1f)
+            val s = ((raw - 0.65f) / 0.35f).coerceIn(0f, 1f)
+            val frac = s * s * (3f - 2f * s)
             val cx = win.left + cw * (i + 0.5f)
             val base = win.top + win.height * 0.76f
             val shift = frac * win.height
@@ -617,7 +632,7 @@ private fun ReelSwitchRow(state: PlayerUiState, actions: PlayerActions, reels: R
         val k = min(maxWidth.value / designW, maxHeight.value / keyH)
         fun d(v: Float) = (v * k).dp
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(d(gap), Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-            if (counter) TapeCounter(counterValue(state, reels), Modifier.size(d(counterW), d(keyH * 0.62f)))
+            if (counter) TapeCounter({ counterValue(state, reels) }, if (state.isIdle) 0f else state.positionMs / 1000f * COUNTER_PER_SEC, Modifier.size(d(counterW), d(keyH * 0.62f)))
             BatSwitch(
                 stringResource(R.string.reel_rew), stringResource(R.string.cd_previous), on = false,
                 onClick = { reels.fast(-1); actions.onPrevious() },
