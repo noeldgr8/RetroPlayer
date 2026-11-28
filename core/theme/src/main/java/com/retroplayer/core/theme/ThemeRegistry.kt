@@ -14,17 +14,11 @@ enum class ThemeCollection(
     @StringRes val upcoming: List<Int>,
 ) {
     Classics(R.string.collection_classics, 2, emptyList()),
-    StudioHifi(
-        R.string.collection_studio_hifi, 4,
-        listOf(R.string.upcoming_synth_drum),
-    ),
-    EightiesNineties(
-        R.string.collection_80s_90s, 4,
-        listOf(R.string.upcoming_pocket_handheld),
-    ),
+    StudioHifi(R.string.collection_studio_hifi, 4, emptyList()),
+    EightiesNineties(R.string.collection_80s_90s, 4, emptyList()),
     GoldenAge(
         R.string.collection_golden_age, 3,
-        listOf(R.string.upcoming_jukebox, R.string.upcoming_valve_radio, R.string.upcoming_gramophone),
+        listOf(R.string.upcoming_valve_radio, R.string.upcoming_gramophone),
     );
 
     /** Released families in this collection, in picker order. */
@@ -43,6 +37,12 @@ enum class CdBody { Silver, Lilac, Mint }
 /** Desktop Skin "Display colour" (v1.3): green (light) or cyan (dark) by default, or orange. */
 enum class SkinDisplay { Default, Orange }
 
+/** Pocket Handheld "Body colour" in light (v1.4). */
+enum class HandheldBody { Cream, Sky, Tangerine }
+
+/** Pocket Handheld "Backlight" in dark (v1.4). */
+enum class Backlight { Amber, Cyan }
+
 /** Per-theme options (15.1). Each persists on its own, whichever theme is selected. */
 @Immutable
 data class ThemeOptions(
@@ -50,6 +50,8 @@ data class ThemeOptions(
     val dialGlow: DialGlow = DialGlow.BlueGreen,
     val cdBody: CdBody = CdBody.Silver,
     val skinDisplay: SkinDisplay = SkinDisplay.Default,
+    val handheldBody: HandheldBody = HandheldBody.Cream,
+    val handheldBacklight: Backlight = Backlight.Amber,
 )
 
 /** How playback looks to the hero objects (15.0). */

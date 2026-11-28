@@ -171,6 +171,9 @@ private fun WidgetContent(
         is com.retroplayer.core.theme.ReelTokens -> Triple(t.widgetInk, t.widgetInkVariant, theme.colorScheme.outlineVariant)
         is com.retroplayer.core.theme.BoomboxTokens -> Triple(t.widgetInk, t.widgetInkVariant, theme.colorScheme.outlineVariant)
         is com.retroplayer.core.theme.SkinTokens -> Triple(t.widgetInk, t.widgetInkVariant, theme.colorScheme.outlineVariant)
+        is com.retroplayer.core.theme.SynthTokens -> Triple(t.widgetInk, t.widgetInkVariant, theme.colorScheme.outlineVariant)
+        is com.retroplayer.core.theme.HandheldTokens -> Triple(t.widgetInk, t.widgetInkVariant, theme.colorScheme.outlineVariant)
+        is com.retroplayer.core.theme.JukeboxTokens -> Triple(t.widgetInk, t.widgetInkVariant, theme.colorScheme.outlineVariant)
     }
 
     Box(

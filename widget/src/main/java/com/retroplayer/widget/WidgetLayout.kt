@@ -204,6 +204,9 @@ private fun WidgetLayout.retroPlacement(): RetroPlacement = when (style) {
     PlayerStyle.ReelToReel -> reelPlacement()
     PlayerStyle.Boombox -> boomPlacement()
     PlayerStyle.DesktopSkin -> skinPlacement()
+    PlayerStyle.SynthDrum -> synthPlacement()
+    PlayerStyle.PocketHandheld -> handheldPlacement()
+    PlayerStyle.Jukebox -> jukePlacement()
     else -> scopePlacement()
 }
 
@@ -573,4 +576,248 @@ private fun WidgetLayout.skinPlacement(): RetroPlacement {
             )
         }
     }
+}
+
+// ---------------------------------------------------------------------------------------------
+// v1.4 (DESIGN.md 17.6)
+
+/** The parts of a v1.4 widget beside its hero, in real widget dp. */
+data class V14Parts(
+    val grid: DpRect? = null,
+    val display: DpRect? = null,
+    val row: DpRect? = null,
+    val knobs: DpRect? = null,
+    val screen: DpRect? = null,
+    val plate: DpRect? = null,
+    val cross: DpRect? = null,
+    val ab: DpRect? = null,
+    val dome: DpRect? = null,
+    val arcs: Boolean = false,
+    val tubes: List<DpRect> = emptyList(),
+    val strip: DpRect? = null,
+)
+
+val WidgetLayout.v14: V14Parts
+    get() = when (style) {
+        PlayerStyle.SynthDrum -> synthParts()
+        PlayerStyle.PocketHandheld -> handheldParts()
+        PlayerStyle.Jukebox -> jukeParts()
+        else -> V14Parts()
+    }
+
+private fun DpRect.inflate(d: Float) = DpRect(x - d, y - d, w + 2 * d, h + 2 * d)
+
+/** Synth: 4 x 4 grid (Small), display over a 16-step row (Medium), display, row and knobs (Large). */
+private fun WidgetLayout.synthParts(): V14Parts {
+    val k = V13Kit(this)
+    val rowW = wDp - 16f
+    val s = rowW / 18.7f
+    return when (size) {
+        WidgetSize.Small -> {
+            val d = minOf(k.x(104f), hDp - 12f - 48f - 16f, wDp - 24f)
+            V14Parts(grid = DpRect(12f, 12f, d, d))
+        }
+        WidgetSize.Medium -> {
+            // Display and step row as one group, centred vertically.
+            val dh = minOf(80f * minOf(1f, hDp / size.h) * 1.15f, hDp - 30f - s)
+            val top = ((hDp - (dh + 12f + s)) / 2).coerceAtLeast(8f)
+            V14Parts(display = DpRect(10f, top, k.x(186f), dh), row = DpRect(8f, top + dh + 12f, rowW, s))
+        }
+        WidgetSize.Large -> {
+            val dh = k.y(110f)
+            val rowY = 8f + dh + 10f
+            val knobsY = rowY + s + 8f
+            val knobsH = (hDp - 10f - 52f * k.u - 8f) - knobsY
+            V14Parts(display = DpRect(8f, 8f, rowW, dh), row = DpRect(8f, rowY, rowW, s), knobs = DpRect(8f, knobsY, rowW, knobsH.coerceAtLeast(0f)))
+        }
+    }
+}
+
+private fun WidgetLayout.synthPlacement(): RetroPlacement {
+    val k = V13Kit(this)
+    val p = synthParts()
+    return when (size) {
+        WidgetSize.Small -> {
+            val startW = 64f * k.u
+            RetroPlacement(
+                hero = p.grid!!, lamp = null, text = null,
+                controls = listOf(k.spot(Control.PlayPause, wDp - 10f - startW, hDp - 10f - k.play, startW, k.play)),
+                openButton = DpRect(12f, hDp - 12f - 48f, wDp - 24f, 48f),
+            )
+        }
+        WidgetSize.Medium -> {
+            val d = p.display!!
+            val colX = d.x + d.w + 10f
+            RetroPlacement(
+                hero = d, lamp = null, text = null,
+                controls = fittedRow(k, colX, wDp - 10f, d.y + d.h / 2),
+                openButton = DpRect(colX, d.y + (d.h - 48f) / 2, wDp - colX - 10f, 48f),
+            )
+        }
+        WidgetSize.Large -> RetroPlacement(
+            hero = p.display!!, lamp = null, text = null,
+            controls = k.bottomRow(10f, wDp - 10f, hDp - 10f, 52f * k.u),
+            openButton = DpRect(k.x(80f), hDp - 12f - 48f, wDp - 2 * k.x(80f), 48f),
+        )
+    }
+}
+
+/** Handheld: the pixel screen on its face plate; cross pad (Medium, Large), A / B well (Large). */
+private fun WidgetLayout.handheldParts(): V14Parts {
+    val k = V13Kit(this)
+    return when (size) {
+        WidgetSize.Small -> {
+            val screen = DpRect(14f, 12f, wDp - 28f, minOf(k.y(96f), hDp - 12f - k.play - 16f))
+            V14Parts(screen = screen, plate = screen.inflate(6f))
+        }
+        WidgetSize.Medium -> {
+            val sh = minOf(k.y(142f), hDp - 28f)
+            val sw = minOf(k.x(176f), sh / 0.8f)
+            val screen = DpRect(14f, (hDp - sh) / 2, sw, sh)
+            val d = minOf(94f * k.u, hDp - 40f)
+            val aX = wDp - 12f - k.play
+            val cx = minOf(screen.x + sw + 16f, aX - 8f - d)
+            V14Parts(screen = screen, plate = screen.inflate(7f), cross = DpRect(cx, (hDp - d) / 2, d, d))
+        }
+        WidgetSize.Large -> {
+            val sw = wDp - 36f
+            val sh = minOf(k.y(216f), sw * 0.67f)
+            val screen = DpRect(18f, 16f, sw, sh)
+            val below = hDp - (16f + sh + 14f) - 12f
+            val d = minOf(100f * k.u, below)
+            val crossY = 16f + sh + 14f + (below - d) / 2
+            val wellW = 150f * k.u
+            val wellH = 70f * k.u
+            V14Parts(
+                screen = screen, plate = screen.inflate(8f),
+                cross = DpRect(28f, crossY, d, d),
+                ab = DpRect(wDp - 28f - wellW, crossY + (d - wellH) / 2, wellW, wellH),
+            )
+        }
+    }
+}
+
+/** Cross-pad arms as the previous / next controls (the pad itself is on the background). */
+private fun crossArms(c: DpRect, m: Float): List<ControlSpot> {
+    val armW = c.w * 0.4f
+    val armH = c.h * 0.36f
+    val y = c.y + (c.h - armH) / 2
+    return listOf(
+        ControlSpot(Control.Previous, DpRect(c.x, y, armW, armH), m),
+        ControlSpot(Control.Next, DpRect(c.x + c.w - armW, y, armW, armH), m),
+    )
+}
+
+private fun WidgetLayout.handheldPlacement(): RetroPlacement {
+    val k = V13Kit(this)
+    val p = handheldParts()
+    return when (size) {
+        WidgetSize.Small -> RetroPlacement(
+            hero = p.screen!!, lamp = null, text = null,
+            controls = listOf(k.spot(Control.PlayPause, wDp - 10f - k.play, hDp - 10f - k.play, k.play, k.play)),
+            openButton = DpRect(12f, hDp - 12f - 48f, wDp - 24f, 48f),
+        )
+        WidgetSize.Medium -> {
+            val c = p.cross!!
+            RetroPlacement(
+                hero = p.screen!!, lamp = null, text = null,
+                controls = crossArms(c, k.m) + k.spot(Control.PlayPause, wDp - 12f - k.play, (hDp - k.play) / 2, k.play, k.play),
+                openButton = DpRect(c.x, (hDp - 48f) / 2, wDp - c.x - 12f, 48f),
+            )
+        }
+        WidgetSize.Large -> {
+            val ab = p.ab!!
+            val d = ab.h * 0.78f
+            val gap = (ab.w - 2 * d) / 3
+            RetroPlacement(
+                hero = p.screen!!, lamp = null, text = null,
+                controls = crossArms(p.cross!!, k.m) + k.spot(Control.PlayPause, ab.x + gap * 2 + d, ab.y + (ab.h - d) / 2, d, d),
+                openButton = DpRect(k.x(80f), hDp - 12f - 48f, wDp - 2 * k.x(80f), 48f),
+            )
+        }
+    }
+}
+
+/** Jukebox: dome (Small); dome under neon arcs + title (Medium); arcs, tubes, dome and strip (Large). */
+private fun WidgetLayout.jukeParts(): V14Parts {
+    val k = V13Kit(this)
+    return when (size) {
+        WidgetSize.Small -> {
+            val dw = minOf(wDp - 16f, (hDp - 10f - k.play - 18f) / 0.633f)
+            V14Parts(dome = DpRect((wDp - dw) / 2, 10f, dw, dw * 0.633f))
+        }
+        WidgetSize.Medium -> {
+            val dw = minOf(k.x(150f), (hDp - 44f) / 0.633f)
+            // Leave room on the left for the neon arcs (they reach about 12% of the dome width out).
+            V14Parts(dome = DpRect(dw * 0.16f + 6f, hDp - 14f - dw * 0.633f, dw, dw * 0.633f), arcs = true)
+        }
+        WidgetSize.Large -> {
+            val s = minOf(wDp / size.w, hDp / size.h)
+            val dw = 250f * s
+            val dome = DpRect((wDp - dw) / 2, 34f * s, dw, dw * 0.633f)
+            val bh = 52f * k.u
+            val stripTop = dome.y + dome.h + 10f
+            val stripH = (hDp - 10f - bh - 10f) - stripTop
+            val strip = DpRect(k.x(36f), stripTop, wDp - 2 * k.x(36f), stripH.coerceAtLeast(40f))
+            val tubeTop = dome.y + dome.w * 0.35f
+            val tubeH = strip.y + strip.h - tubeTop
+            V14Parts(
+                dome = dome, arcs = true, strip = strip,
+                tubes = listOf(DpRect(10f, tubeTop, 16f, tubeH), DpRect(wDp - 26f, tubeTop, 16f, tubeH)),
+            )
+        }
+    }
+}
+
+private fun WidgetLayout.jukePlacement(): RetroPlacement {
+    val k = V13Kit(this)
+    val d = jukeParts().dome!!
+    return when (size) {
+        WidgetSize.Small -> {
+            val bw = 64f * k.u
+            RetroPlacement(
+                hero = d, lamp = null, text = null,
+                controls = listOf(k.spot(Control.PlayPause, (wDp - bw) / 2, hDp - 10f - k.play, bw, k.play)),
+                openButton = DpRect(12f, hDp - 12f - 48f, wDp - 24f, 48f),
+            )
+        }
+        WidgetSize.Medium -> {
+            val colX = d.x + d.w * 1.16f + 10f
+            val avail = wDp - 12f - colX
+            val f = minOf(1f, avail / (k.side * 2 + k.play + k.gap * 2))
+            val side = k.side * f
+            val play = k.play * f
+            val gap = k.gap * f
+            val top = hDp - 12f - play
+            RetroPlacement(
+                hero = d, lamp = null,
+                text = DpRect(colX, k.y(18f), wDp - colX - 12f, 0f),
+                controls = listOf(
+                    k.spot(Control.Previous, colX, top + (play - side) / 2, side, side),
+                    k.spot(Control.PlayPause, colX + side + gap, top, play, play),
+                    k.spot(Control.Next, colX + side + gap + play + gap, top + (play - side) / 2, side, side),
+                ),
+                openButton = DpRect(colX, hDp - 12f - 48f, wDp - colX - 12f, 48f),
+            )
+        }
+        WidgetSize.Large -> RetroPlacement(
+            hero = d, lamp = null, text = null,
+            controls = k.bottomRow(k.x(36f), wDp - k.x(36f), hDp - 10f, 52f * k.u),
+            openButton = DpRect(k.x(80f), hDp - 12f - 48f, wDp - 2 * k.x(80f), 48f),
+        )
+    }
+}
+
+/** prev / play / next centred on [centerY] between [left] and [right], shrunk to fit if needed. */
+private fun fittedRow(k: V13Kit, left: Float, right: Float, centerY: Float): List<ControlSpot> {
+    val f = minOf(1f, (right - left) / (k.side * 2 + k.play + k.gap * 2))
+    val side = k.side * f
+    val play = k.play * f
+    val gap = k.gap * f
+    val x = right - (side * 2 + play + gap * 2)
+    return listOf(
+        k.spot(Control.Previous, x, centerY - side / 2, side, side),
+        k.spot(Control.PlayPause, x + side + gap, centerY - play / 2, play, play),
+        k.spot(Control.Next, x + side + gap + play + gap, centerY - side / 2, side, side),
+    )
 }

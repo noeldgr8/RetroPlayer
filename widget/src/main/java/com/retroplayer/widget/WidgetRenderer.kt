@@ -111,6 +111,7 @@ class WidgetRenderer(private val context: Context) {
                 noMedia = context.getString(com.retroplayer.feature.player.R.string.skin_no_media),
                 accent = accent,
                 measurer = measurer,
+                str = { context.getString(it) },
             )
         }
     }

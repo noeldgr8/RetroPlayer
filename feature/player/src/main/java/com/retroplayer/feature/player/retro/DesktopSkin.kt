@@ -227,7 +227,7 @@ fun pixelTextWidth(text: String, px: Float): Float = (text.length * 6 - 1).coerc
  * Draws [text] in the pixel font with its top-left at [at]; [px] is one font pixel. Text the
  * pixel font cannot show is drawn in the system monospace face at the same height instead.
  */
-fun DrawScope.drawPixelText(text: String, at: Offset, px: Float, color: Color, glow: Boolean = true): Float {
+fun DrawScope.drawPixelText(text: String, at: Offset, px: Float, color: Color, glow: Boolean = true, dotFrac: Float = 0.86f, round: Boolean = false): Float {
     val form = pixelForm(text)
     if (!form.all { it in Glyphs }) {
         val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
@@ -239,7 +239,7 @@ fun DrawScope.drawPixelText(text: String, at: Offset, px: Float, color: Color, g
         drawContext.canvas.nativeCanvas.drawText(text, at.x, at.y + px * 6.9f, paint)
         return paint.measureText(text)
     }
-    val dot = px * 0.86f
+    val dot = px * dotFrac
     var x = at.x
     for (c in form) {
         val rows = Glyphs.getValue(c)
@@ -250,7 +250,7 @@ fun DrawScope.drawPixelText(text: String, at: Offset, px: Float, color: Color, g
                 if (bits and (1 shl (4 - col)) == 0) continue
                 val o = Offset(x + col * px, at.y + r * px)
                 if (glow) drawRect(color.copy(alpha = 0.22f), o - Offset(px * 0.3f, px * 0.3f), Size(dot + px * 0.6f, dot + px * 0.6f))
-                drawRect(color, o, Size(dot, dot))
+                if (round) drawCircle(color, dot / 2, o + Offset(dot / 2, dot / 2)) else drawRect(color, o, Size(dot, dot))
             }
         }
         x += 6 * px

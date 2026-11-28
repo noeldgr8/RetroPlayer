@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 
 /**
- * v1.2 and v1.3 Material 3 schemes (design-tokens.json > v1_2 / v1_3 .themes.*.m3). Listed roles are used as
+ * v1.2 to v1.4 Material 3 schemes (design-tokens.json > v1_2 / v1_3 .themes.*.m3). Listed roles are used as
  * given; the rest are derived from them so chrome stays in the theme's palette: secondary and
  * tertiary follow primary, and the surface container ladder steps from surface toward
  * onSurface around the listed surfaceContainer.
@@ -118,4 +118,42 @@ internal val DesktopSkinLightScheme = retroScheme(
 internal val DesktopSkinDarkScheme = retroScheme(
     true, 0xFF4FE3FF, 0xFF00363F, 0xFF004E5A, 0xFFA7EEFF,
     0xFF0F1114, 0xFF171A1E, 0xFF20242A, 0xFFE1E3E8, 0xFFC2C6CE, 0xFF8B9098, 0xFF43474E,
+)
+
+// v1.4 (design-tokens.json > v1_4.themes.*.m3)
+
+internal val SynthLightScheme = retroScheme(
+    false, 0xFF006A62, 0xFFFFFFFF, 0xFF9EF2E4, 0xFF00201D,
+    0xFFF3F0E8, 0xFFFBF9F4, 0xFFE9E5DB, 0xFF1F1D1A, 0xFF4A4740, 0xFF7B776E, 0xFFCCC6BA,
+)
+
+internal val SynthDarkScheme = retroScheme(
+    true, 0xFF5FDBCB, 0xFF003731, 0xFF005048, 0xFF9EF2E4,
+    0xFF0E0E10, 0xFF161618, 0xFF1F1F22, 0xFFE5E2DA, 0xFFC9C5BC, 0xFF939088, 0xFF48463F,
+)
+
+internal val HandheldLightScheme = retroScheme(
+    false, 0xFF2F5F6B, 0xFFFFFFFF, 0xFFC9E9E0, 0xFF06201B,
+    0xFFF2F0EA, 0xFFFAF9F5, 0xFFE6E3DB, 0xFF1C1C1A, 0xFF474640, 0xFF78776F, 0xFFC9C6BC,
+)
+
+internal val HandheldDarkScheme = retroScheme(
+    true, 0xFFFFB347, 0xFF462A00, 0xFF653F00, 0xFFFFDDB3,
+    0xFF0D0D10, 0xFF151518, 0xFF1E1E23, 0xFFE4E2E8, 0xFFC7C5CD, 0xFF918F97, 0xFF46454C,
+)
+
+/** Handheld dark with the cyan backlight option (m3Cyan). */
+internal val HandheldDarkCyanScheme = retroScheme(
+    true, 0xFF5FE6FF, 0xFF00343D, 0xFF004D5A, 0xFFAEF1FF,
+    0xFF0D0D10, 0xFF151518, 0xFF1E1E23, 0xFFE4E2E8, 0xFFC7C5CD, 0xFF918F97, 0xFF46454C,
+)
+
+internal val JukeboxLightScheme = retroScheme(
+    false, 0xFFB3262E, 0xFFFFFFFF, 0xFFFFDAD9, 0xFF410008,
+    0xFFFAF4EC, 0xFFFFFBF6, 0xFFF1E7DC, 0xFF2A1A1E, 0xFF5A4448, 0xFF8C7276, 0xFFDEC0C3,
+)
+
+internal val JukeboxDarkScheme = retroScheme(
+    true, 0xFFFF7FA8, 0xFF5E0B2A, 0xFF7E1D3F, 0xFFFFD9E3,
+    0xFF14070B, 0xFF1C0B10, 0xFF2A1419, 0xFFF3E6E9, 0xFFD9C2C7, 0xFFA38B90, 0xFF574146,
 )

@@ -377,6 +377,13 @@ private fun plankColors(theme: RetroTheme): Pair<Color, Color> = when (theme) {
     RetroTheme.BoomboxDark -> Color(0xFF2A2A2C) to Color(0xFF0E0E0F)
     RetroTheme.DesktopSkinLight -> Color(0xFFD4D4D4) to Color(0xFF9A9A9A)
     RetroTheme.DesktopSkinDark -> Color(0xFF3A3E45) to Color(0xFF1C1F23)
+    // v1.4: synth panel, handheld body, jukebox cabinet.
+    RetroTheme.SynthLight -> Color(0xFFEDE8DC) to Color(0xFFC9C1AE)
+    RetroTheme.SynthDark -> Color(0xFF232326) to Color(0xFF0B0B0C)
+    RetroTheme.HandheldLight -> Color(0xFFE9E4D4) to Color(0xFFC9C3B0)
+    RetroTheme.HandheldDark -> Color(0xFF34343C) to Color(0xFF1A1A1F)
+    RetroTheme.JukeboxLight -> Color(0xFFF5EBDD) to Color(0xFFD9C9B2)
+    RetroTheme.JukeboxDark -> Color(0xFF3A1621) to Color(0xFF1E0A10)
 }
 
 // ---------------------------------------------------------------------------------------------

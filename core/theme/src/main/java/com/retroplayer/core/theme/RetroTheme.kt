@@ -41,7 +41,13 @@ enum class RetroTheme(
     BoomboxLight("bbl", PlayerStyle.Boombox, false, R.string.theme_boombox_light),
     BoomboxDark("bbd", PlayerStyle.Boombox, true, R.string.theme_boombox_dark),
     DesktopSkinLight("dsl", PlayerStyle.DesktopSkin, false, R.string.theme_desktop_skin_light),
-    DesktopSkinDark("dsd", PlayerStyle.DesktopSkin, true, R.string.theme_desktop_skin_dark);
+    DesktopSkinDark("dsd", PlayerStyle.DesktopSkin, true, R.string.theme_desktop_skin_dark),
+    SynthLight("sml", PlayerStyle.SynthDrum, false, R.string.theme_synth_light),
+    SynthDark("smd", PlayerStyle.SynthDrum, true, R.string.theme_synth_dark),
+    HandheldLight("hgl", PlayerStyle.PocketHandheld, false, R.string.theme_handheld_light),
+    HandheldDark("hgd", PlayerStyle.PocketHandheld, true, R.string.theme_handheld_dark),
+    JukeboxLight("jbl", PlayerStyle.Jukebox, false, R.string.theme_jukebox_light),
+    JukeboxDark("jbd", PlayerStyle.Jukebox, true, R.string.theme_jukebox_dark);
 
     val colorScheme: ColorScheme
         get() = when (this) {
@@ -61,7 +67,17 @@ enum class RetroTheme(
             BoomboxDark -> BoomboxDarkScheme
             DesktopSkinLight -> DesktopSkinLightScheme
             DesktopSkinDark -> DesktopSkinDarkScheme
+            SynthLight -> SynthLightScheme
+            SynthDark -> SynthDarkScheme
+            HandheldLight -> HandheldLightScheme
+            HandheldDark -> HandheldDarkScheme
+            JukeboxLight -> JukeboxLightScheme
+            JukeboxDark -> JukeboxDarkScheme
         }
+
+    /** The scheme with per-theme options applied (v1.4: the handheld's cyan backlight). */
+    fun colorScheme(options: ThemeOptions): ColorScheme =
+        if (this == HandheldDark && options.handheldBacklight == Backlight.Cyan) HandheldDarkCyanScheme else colorScheme
 
     val playerTokens: PlayerTokens
         get() = when (this) {
@@ -81,6 +97,12 @@ enum class RetroTheme(
             BoomboxDark -> BoomboxDarkTokens
             DesktopSkinLight -> DesktopSkinLightTokens
             DesktopSkinDark -> DesktopSkinDarkTokens
+            SynthLight -> SynthLightTokens
+            SynthDark -> SynthDarkTokens
+            HandheldLight -> HandheldLightTokens
+            HandheldDark -> HandheldDarkTokens
+            JukeboxLight -> JukeboxLightTokens
+            JukeboxDark -> JukeboxDarkTokens
         }
 
     /** Same style, light or dark variant. */
@@ -130,7 +152,7 @@ fun RetroPlayerTheme(
     val base = when {
         dynamicChrome && theme.isDark -> dynamicDarkColorScheme(context)
         dynamicChrome -> dynamicLightColorScheme(context)
-        else -> theme.colorScheme
+        else -> theme.colorScheme(options)
     }
     val target = remember(base, accent) { if (accent != null) base.withAccent(accent) else base }
     val scheme = animateColorScheme(target)

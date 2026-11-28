@@ -19,9 +19,12 @@ enum class PlayerStyle(
     StudioScope("studio_scope", ThemeCollection.StudioHifi, R.string.family_studio_scope),
     HifiReceiver("hifi_receiver", ThemeCollection.StudioHifi, R.string.family_hifi_receiver),
     ReelToReel("reel_to_reel", ThemeCollection.StudioHifi, R.string.family_reel_to_reel),
+    SynthDrum("synth_drum", ThemeCollection.StudioHifi, R.string.family_synth_drum),
     PortableCd("portable_cd", ThemeCollection.EightiesNineties, R.string.family_portable_cd),
     Boombox("boombox", ThemeCollection.EightiesNineties, R.string.family_boombox),
-    DesktopSkin("desktop_skin", ThemeCollection.EightiesNineties, R.string.family_desktop_skin);
+    DesktopSkin("desktop_skin", ThemeCollection.EightiesNineties, R.string.family_desktop_skin),
+    PocketHandheld("pocket_handheld", ThemeCollection.EightiesNineties, R.string.family_pocket_handheld),
+    Jukebox("jukebox", ThemeCollection.GoldenAge, R.string.family_jukebox);
 
     /** The v1 objects, which have record finishes, tape shells, the mini deck and sleeves. */
     val isClassic: Boolean get() = this == Vinyl || this == Cassette

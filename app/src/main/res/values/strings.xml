@@ -134,4 +134,10 @@
     <string name="opt_display_colour">Display colour</string>
     <string name="opt_green_cyan">Green / cyan</string>
     <string name="opt_orange">Orange</string>
+    <string name="opt_handheld_body">Light body colour</string>
+    <string name="opt_backlight">Dark backlight</string>
+    <string name="opt_cream">Cream</string>
+    <string name="opt_sky">Sky</string>
+    <string name="opt_tangerine">Tangerine</string>
+    <string name="opt_cyan">Cyan</string>
 </resources>

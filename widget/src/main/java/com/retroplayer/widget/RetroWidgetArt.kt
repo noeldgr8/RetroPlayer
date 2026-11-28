@@ -68,6 +68,7 @@ internal fun DrawScope.drawRetroWidgetBackground(
     noMedia: String = "",
     accent: Color? = null,
     measurer: androidx.compose.ui.text.TextMeasurer? = null,
+    str: (Int) -> String = { "" },
 ) {
     val p = layout.retro ?: return
     when (tokens) {
@@ -139,6 +140,10 @@ internal fun DrawScope.drawRetroWidgetBackground(
                 drawSkinMiniStill(tokens, options, rect, "RetroPlayer", marquee, skinStillLevels(trackKey, bars, playing))
             }
         }
+        // v1.4 (17.6)
+        is com.retroplayer.core.theme.SynthTokens -> drawSynthWidget(layout, tokens, trackKey, progress, title, artist, durationMs, str)
+        is com.retroplayer.core.theme.HandheldTokens -> drawHandheldWidget(layout, tokens, options, progress, title, durationMs, art, str)
+        is com.retroplayer.core.theme.JukeboxTokens -> drawJukeWidget(layout, tokens, trackKey, progress, title, artist, durationMs, art, str)
         else -> Unit
     }
 }
@@ -223,6 +228,8 @@ internal fun DrawScope.drawRetroControl(
         is SkinTokens -> inset(m, m, m, m) {
             drawSkinButtonStill(tokens, options, pixelIcon(control, playing), active = pressed && control == Control.PlayPause)
         }
+        is com.retroplayer.core.theme.SynthTokens, is com.retroplayer.core.theme.HandheldTokens, is com.retroplayer.core.theme.JukeboxTokens ->
+            drawV14Control(tokens, options, control, m, pressed, playing)
         else -> Unit
     }
 }

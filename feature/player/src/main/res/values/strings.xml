@@ -117,4 +117,49 @@
     <string name="skin_stop">Stop</string>
     <string name="skin_kicker_playing">Now playing</string>
     <string name="skin_access_body">The player needs notification access to load media.</string>
+
+    <!-- v1.4 Synth / Drum Machine (17.2) -->
+    <string name="synth_step_desc">Jump to part %1$d of 16</string>
+    <string name="synth_prev">PREV</string>
+    <string name="synth_start_stop">START / STOP</string>
+    <string name="synth_next">NEXT</string>
+    <string name="synth_no_pattern">NO PATTERN</string>
+    <string name="synth_start_song">START A SONG IN SPOTIFY</string>
+    <string name="synth_loading">LOADING...</string>
+    <string name="synth_wait">WAIT</string>
+    <string name="synth_next_pattern">NEXT PATTERN</string>
+    <string name="synth_play">PLAY</string>
+    <string name="synth_stop">STOP</string>
+    <string name="synth_access_body">The sequencer can\'t see what is playing.</string>
+
+    <!-- v1.4 Pocket Game Handheld (17.3) -->
+    <string name="hh_paused">PAUSED</string>
+    <string name="hh_a_to_play">A TO PLAY</string>
+    <string name="hh_loading">LOADING...</string>
+    <string name="hh_no_cart">NO CARTRIDGE</string>
+    <string name="hh_play_a_song">PLAY A SONG</string>
+    <string name="hh_level">LEVEL %d</string>
+    <string name="hh_select">SELECT</string>
+    <string name="hh_start">START</string>
+    <string name="hh_select_desc">Record crate</string>
+    <string name="hh_start_desc">Settings</string>
+    <string name="hh_left_desc">Previous track. Hold to rewind</string>
+    <string name="hh_right_desc">Next track. Hold to fast forward</string>
+    <string name="hh_b_desc">Show album art</string>
+    <string name="hh_screen_desc">Game screen. Drag along the map to seek</string>
+    <string name="hh_kicker_playing">Now playing · Level %1$d</string>
+    <string name="hh_kicker_buffering">Loading level</string>
+    <string name="hh_kicker_idle">No cartridge</string>
+    <string name="hh_access_body">The handheld can\'t see what is playing.</string>
+
+    <!-- v1.4 Jukebox (17.4) -->
+    <string name="juke_now_playing">Now Playing</string>
+    <string name="juke_paused">Paused</string>
+    <string name="juke_changing">Changing records…</string>
+    <string name="juke_nothing_playing">Nothing playing</string>
+    <string name="juke_pick_record">Pick a record</string>
+    <string name="juke_recently_played">Recently played</string>
+    <string name="juke_seek_desc">Seek</string>
+    <string name="juke_dome_desc">Record on the turntable: %1$s. Tap to see the album art</string>
+    <string name="juke_access_body">The jukebox can\'t see what is playing.</string>
 </resources>

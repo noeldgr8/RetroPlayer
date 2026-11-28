@@ -43,6 +43,13 @@ interface ThemeRenderer {
     @Composable
     fun Hero(state: PlayerUiState?, width: Dp, playing: Boolean, motion: PlayerMotion, modifier: Modifier)
 
+    /** Height / width of the small picker-card thumbnail (v1.4 themes use a different part). */
+    val thumbAspect: Float get() = heroAspect
+
+    /** The picker-card thumbnail at [width]: the paused hero unless a theme picks another part. */
+    @Composable
+    fun Thumb(width: Dp, motion: PlayerMotion, modifier: Modifier) = Hero(null, width, playing = false, motion = motion, modifier = modifier)
+
     /**
      * Extra frozen parts some themes put on the share cards beside the hero (v1.3: the reel
      * deck's meters, the boombox EQ). [d] turns card design units into dp.
@@ -65,6 +72,9 @@ object ThemeRenderers {
         PlayerStyle.ReelToReel to ReelToReelRenderer,
         PlayerStyle.Boombox to BoomboxRenderer,
         PlayerStyle.DesktopSkin to DesktopSkinRenderer,
+        PlayerStyle.SynthDrum to SynthRenderer,
+        PlayerStyle.PocketHandheld to HandheldRenderer,
+        PlayerStyle.Jukebox to JukeboxRenderer,
     )
 
     fun of(style: PlayerStyle): ThemeRenderer = renderers[style] ?: VinylRenderer

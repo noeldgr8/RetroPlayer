@@ -125,6 +125,8 @@ class SettingsRepository @Inject constructor(
         val DIAL_GLOW = stringPreferencesKey("opt_hifi_receiver_dial_glow")
         val CD_BODY = stringPreferencesKey("opt_portable_cd_body")
         val SKIN_DISPLAY = stringPreferencesKey("opt_desktop_skin_display")
+        val HANDHELD_BODY = stringPreferencesKey("opt_pocket_handheld_body")
+        val HANDHELD_BACKLIGHT = stringPreferencesKey("opt_pocket_handheld_backlight")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data.map { it.toSettings() }
@@ -159,6 +161,8 @@ class SettingsRepository @Inject constructor(
                 dialGlow = enumOrDefault(this[Keys.DIAL_GLOW], d.themeOptions.dialGlow),
                 cdBody = enumOrDefault(this[Keys.CD_BODY], d.themeOptions.cdBody),
                 skinDisplay = enumOrDefault(this[Keys.SKIN_DISPLAY], d.themeOptions.skinDisplay),
+                handheldBody = enumOrDefault(this[Keys.HANDHELD_BODY], d.themeOptions.handheldBody),
+                handheldBacklight = enumOrDefault(this[Keys.HANDHELD_BACKLIGHT], d.themeOptions.handheldBacklight),
             ),
         )
     }
@@ -186,6 +190,8 @@ class SettingsRepository @Inject constructor(
         this[Keys.DIAL_GLOW] = s.themeOptions.dialGlow.name
         this[Keys.CD_BODY] = s.themeOptions.cdBody.name
         this[Keys.SKIN_DISPLAY] = s.themeOptions.skinDisplay.name
+        this[Keys.HANDHELD_BODY] = s.themeOptions.handheldBody.name
+        this[Keys.HANDHELD_BACKLIGHT] = s.themeOptions.handheldBacklight.name
     }
 
     private inline fun <reified E : Enum<E>> enumOrDefault(name: String?, default: E): E =

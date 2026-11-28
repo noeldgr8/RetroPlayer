@@ -64,6 +64,8 @@ import androidx.compose.ui.unit.sp
 import com.retroplayer.app.R
 import com.retroplayer.core.settings.LightDark
 import com.retroplayer.core.theme.CdBody
+import com.retroplayer.core.theme.Backlight
+import com.retroplayer.core.theme.HandheldBody
 import com.retroplayer.core.theme.SkinDisplay
 import com.retroplayer.core.theme.DialGlow
 import com.retroplayer.core.theme.LocalRetroStyle
@@ -278,7 +280,7 @@ private fun FamilyCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val scheme = variant.colorScheme
+    val scheme = variant.colorScheme(options)
     val renderer = ThemeRenderers.of(family)
     val retro = remember(variant, options) {
         RetroStyle(variant, variant.playerTokens, RetroFonts.displayFor(family), options)
@@ -298,10 +300,10 @@ private fun FamilyCard(
     ) {
         Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
-                val width = heroWidth(maxWidth, min(maxHeight, 100.dp), renderer.heroAspect)
+                val width = heroWidth(maxWidth, min(maxHeight, 100.dp), renderer.thumbAspect)
                 CompositionLocalProvider(LocalRetroStyle provides retro) {
                     MaterialTheme(colorScheme = scheme) {
-                        renderer.Hero(null, width, playing = false, motion = still, modifier = Modifier)
+                        renderer.Thumb(width, motion = still, modifier = Modifier)
                     }
                 }
             }
@@ -338,6 +340,17 @@ private fun OptionsCard(family: PlayerStyle, options: ThemeOptions, onChange: (T
             OptionChip(R.string.opt_green_cyan, options.skinDisplay == SkinDisplay.Default) { onChange(options.copy(skinDisplay = SkinDisplay.Default)) },
             OptionChip(R.string.opt_orange, options.skinDisplay == SkinDisplay.Orange) { onChange(options.copy(skinDisplay = SkinDisplay.Orange)) },
         )
+        // v1.4 (17.1): body colour shows in light, backlight in dark; both persist.
+        PlayerStyle.PocketHandheld -> {
+            fun body(b: HandheldBody, label: Int) = OptionChip(label, options.handheldBody == b) { onChange(options.copy(handheldBody = b)) }
+            fun light(b: Backlight, label: Int) = OptionChip(label, options.handheldBacklight == b) { onChange(options.copy(handheldBacklight = b)) }
+            OptionsSurface(modifier) {
+                ChipGroup(R.string.opt_handheld_body, listOf(body(HandheldBody.Cream, R.string.opt_cream), body(HandheldBody.Sky, R.string.opt_sky), body(HandheldBody.Tangerine, R.string.opt_tangerine)))
+                androidx.compose.foundation.layout.Spacer(Modifier.height(16.dp))
+                ChipGroup(R.string.opt_backlight, listOf(light(Backlight.Amber, R.string.opt_amber), light(Backlight.Cyan, R.string.opt_cyan)))
+            }
+            return
+        }
         else -> return
     }
     OptionsSurface(modifier) { ChipGroup(title, chips) }
