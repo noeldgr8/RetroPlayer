@@ -122,4 +122,22 @@
     <string name="clear_crate_body">This deletes your whole listening history on this phone. It can\'t be undone.</string>
     <string name="clear">Clear</string>
     <string name="cancel">Cancel</string>
+    <!-- v1.2: Themes picker -->
+    <string name="themes_title">Themes</string>
+    <string name="all_free">ALL FREE</string>
+    <string name="mode_light">Light</string>
+    <string name="mode_dark">Dark</string>
+    <string name="collection_count">%1$d of %2$d</string>
+    <string name="collection_count_all">%1$d themes</string>
+    <string name="collection_coming">Coming in v1.4 and v1.5</string>
+    <string name="opt_trace_colour">Trace colour</string>
+    <string name="opt_phosphor_green">Phosphor green</string>
+    <string name="opt_amber">Amber</string>
+    <string name="opt_dial_glow">Dark dial glow</string>
+    <string name="opt_blue_green">Blue-green</string>
+    <string name="opt_warm_amber">Warm amber</string>
+    <string name="opt_body_colour">Light body colour</string>
+    <string name="opt_silver">Silver</string>
+    <string name="opt_lilac">Lilac</string>
+    <string name="opt_mint">Mint</string>
 </resources>

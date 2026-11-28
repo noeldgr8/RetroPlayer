@@ -77,6 +77,9 @@ class WidgetLayout(
     private val empty = mode == WidgetMode.Empty
     private val vinyl = style == PlayerStyle.Vinyl
 
+    /** v1.2 themes: their own placement (15.6); null for Vinyl / Cassette. */
+    val retro: RetroPlacement? = if (style.isClassic) null else retroPlacement()
+
     /** Object placement: x, y, width (height follows the object's aspect). */
     val obj: Triple<Float, Float, Float> = when {
         vinyl && empty && size == WidgetSize.Small -> Triple(x(30f), y(0f), 110f * s)
@@ -93,7 +96,7 @@ class WidgetLayout(
     }
 
     /** Title / artist column: left, top, right inset. Null = no text at this size. */
-    val text: DpRect? = when (size) {
+    val text: DpRect? = if (retro != null) retro.text else when (size) {
         WidgetSize.Small -> null
         WidgetSize.Medium -> if (vinyl) DpRect(mediumRowX + 4f, y(20f), wDp - mediumRowX - 4f - 14f, 0f)
         else DpRect(x(216f), y(22f), wDp - x(216f) - 14f, 0f)
@@ -102,20 +105,20 @@ class WidgetLayout(
     }
 
     /** Progress bar (Large only, not when empty). */
-    val progress: DpRect? = if (size == WidgetSize.Large && !empty) {
+    val progress: DpRect? = if (retro != null) null else if (size == WidgetSize.Large && !empty) {
         if (vinyl) DpRect(x(22f), y(338f), wDp - x(22f) - x(22f), 4f)
         else DpRect(x(22f), y(232f), wDp - x(22f) - x(22f), 4f)
     } else null
 
     /** Cassette indicator light centre and diameter. */
-    val indicator: Triple<Float, Float, Float>? = if (vinyl) null else when (size) {
+    val indicator: Triple<Float, Float, Float>? = if (vinyl || retro != null) null else when (size) {
         WidgetSize.Small -> Triple(x(146f) + 5f, y(84f) + 5f, 10f)
         WidgetSize.Medium -> Triple(x(218f) + 5f, y(80f) + 5f, 10f)
         WidgetSize.Large -> Triple(x(324f) + 5f, y(190f) + 5f, 10f)
     }
 
     /** "Open Spotify" button in the empty state. */
-    val openButton: DpRect? = if (!empty) null else when (size) {
+    val openButton: DpRect? = if (!empty) null else if (retro != null) retro.openButton else when (size) {
         WidgetSize.Small -> DpRect(12f, y(if (vinyl) 110f else 104f), wDp - 24f, 48f)
         // At least wide enough for "Open Spotify" on one line; grows left when the text column is narrow.
         WidgetSize.Medium -> text!!.let {
@@ -127,7 +130,7 @@ class WidgetLayout(
     }
 
     /** Cassette key well. */
-    val well: DpRect? = if (vinyl || empty) null else {
+    val well: DpRect? = if (vinyl || empty || retro != null) null else {
         val wellH = u(if (size == WidgetSize.Large) 72f else 48f) + 12f
         when (size) {
             WidgetSize.Small -> DpRect(12f, fit(y(98f), wellH, hDp, 8f), wDp - 24f, wellH)
@@ -138,6 +141,7 @@ class WidgetLayout(
 
     val controls: List<ControlSpot> = when {
         empty -> emptyList()
+        retro != null -> retro.controls
         vinyl -> vinylControls()
         else -> cassetteKeys()
     }
@@ -174,6 +178,210 @@ class WidgetLayout(
         val kh = w.h - 12f
         return keys.mapIndexed { i, c ->
             ControlSpot(c, DpRect(w.x + 6f + i * (kw + gap), w.y + 6f, kw, kh), margin = 8f)
+        }
+    }
+}
+
+/**
+ * Where a v1.2 theme puts things on its widget (DESIGN.md 15.6), in real widget dp.
+ * [hero] is the frozen hero frame; [lamp] a status lamp drawn on the chassis.
+ */
+data class RetroPlacement(
+    val hero: DpRect,
+    val lamp: DpRect?,
+    val text: DpRect?,
+    val controls: List<ControlSpot>,
+    val openButton: DpRect,
+)
+
+/** Square-ish mechanical buttons carry this much transparent margin for their shadow. */
+const val RETRO_BUTTON_MARGIN = 8f
+
+private fun WidgetLayout.retroPlacement(): RetroPlacement = when (style) {
+    PlayerStyle.StudioScope -> scopePlacement()
+    PlayerStyle.HifiReceiver -> hifiPlacement()
+    PlayerStyle.PortableCd -> cdPlacement()
+    else -> scopePlacement()
+}
+
+/** Studio Scope: scope window, SIGNAL lamp, title / artist, prev / play / next. */
+private fun WidgetLayout.scopePlacement(): RetroPlacement {
+    val sx = wDp / size.w
+    val sy = hDp / size.h
+    fun x(v: Float) = v * sx
+    fun y(v: Float) = v * sy
+    val u = uiScale
+    val m = RETRO_BUTTON_MARGIN
+    val play = 52f * u
+    val side = 48f * u
+    val gap = 6f * u
+    fun spot(c: Control, x: Float, y: Float, w: Float, h: Float) = ControlSpot(c, DpRect(x, y, w, h), m)
+    return when (size) {
+        WidgetSize.Small -> RetroPlacement(
+            hero = DpRect(x(8f), y(8f), wDp - x(8f) * 2, y(100f)),
+            lamp = DpRect(x(12f), hDp - 12f - 28f * u, 64f * u, 28f * u),
+            text = null,
+            controls = listOf(spot(Control.PlayPause, wDp - 10f - play, hDp - 10f - play, play, play)),
+            openButton = DpRect(12f, hDp - 12f - 48f, wDp - 24f, 48f),
+        )
+        WidgetSize.Medium -> {
+            val heroW = minOf(x(176f), wDp * 0.5f)
+            val colX = 8f + heroW + 12f
+            val rowW = side + gap + play + gap + side
+            val rowX = (wDp - 10f - rowW).coerceAtLeast(colX)
+            val top = hDp - 10f - play
+            RetroPlacement(
+                hero = DpRect(8f, 8f, heroW, hDp - 16f),
+                lamp = DpRect(colX, top - 12f - 24f * u, 64f * u, 24f * u),
+                text = DpRect(colX, y(14f), wDp - colX - 12f, 0f),
+                controls = listOf(
+                    spot(Control.Previous, rowX, top + (play - side) / 2, side, side),
+                    spot(Control.PlayPause, rowX + side + gap, top, play, play),
+                    spot(Control.Next, rowX + side + gap + play + gap, top + (play - side) / 2, side, side),
+                ),
+                openButton = DpRect(colX, hDp - 48f - 12f, wDp - colX - 12f, 48f),
+            )
+        }
+        WidgetSize.Large -> {
+            val bw = (wDp - 20f - 2 * 8f) / 3
+            val bh = 56f * u
+            val by = hDp - 10f - bh
+            RetroPlacement(
+                hero = DpRect(10f, 10f, wDp - 20f, y(200f)),
+                lamp = DpRect(wDp - 16f - 72f * u, y(226f), 72f * u, 28f * u),
+                text = DpRect(16f, y(222f), wDp - 16f - 72f * u - 28f, 0f),
+                controls = listOf(
+                    spot(Control.Previous, 10f, by, bw, bh),
+                    spot(Control.PlayPause, 10f + bw + 8f, by, bw, bh),
+                    spot(Control.Next, 10f + 2 * (bw + 8f), by, bw, bh),
+                ),
+                openButton = DpRect(x(80f), y(280f), wDp - 2 * x(80f), 48f),
+            )
+        }
+    }
+}
+
+/** Extra rects a theme draws on its chassis (e.g. Hi-Fi VU meters), in real widget dp. */
+val WidgetLayout.hifiMeters: List<DpRect>
+    get() = if (style != PlayerStyle.HifiReceiver || size != WidgetSize.Large) emptyList() else {
+        val sy = hDp / size.h
+        val mw = (wDp - 40f - 12f) / 2
+        val mh = minOf(mw * 0.7f, 110f * sy)
+        listOf(DpRect(20f, 14f + 130f * sy + 10f, mw, mh), DpRect(20f + mw + 12f, 14f + 130f * sy + 10f, mw, mh))
+    }
+
+/** Hi-Fi Receiver: dial on a brushed panel between wood cheeks; title lives on the dial. */
+private fun WidgetLayout.hifiPlacement(): RetroPlacement {
+    val sx = wDp / size.w
+    val sy = hDp / size.h
+    fun x(v: Float) = v * sx
+    fun y(v: Float) = v * sy
+    val u = uiScale
+    val m = RETRO_BUTTON_MARGIN
+    val play = 52f * u
+    val side = 48f * u
+    val gap = 6f * u
+    fun spot(c: Control, x: Float, y: Float, w: Float, h: Float) = ControlSpot(c, DpRect(x, y, w, h), m)
+    return when (size) {
+        WidgetSize.Small -> RetroPlacement(
+            hero = DpRect(14f, 10f, wDp - 28f, y(98f)),
+            lamp = null,
+            text = null,
+            controls = listOf(spot(Control.PlayPause, wDp - 14f - play, hDp - 10f - play, play, play)),
+            openButton = DpRect(12f, hDp - 12f - 48f, wDp - 24f, 48f),
+        )
+        WidgetSize.Medium -> {
+            val colW = maxOf(side * 2 + gap, play) + 8f
+            val colX = wDp - 14f - colW
+            val dialW = colX - 14f - 10f
+            RetroPlacement(
+                hero = DpRect(14f, 10f, dialW, hDp - 20f),
+                lamp = null,
+                text = null,
+                controls = listOf(
+                    spot(Control.PlayPause, colX + (colW - play) / 2, 12f, play, play),
+                    spot(Control.Previous, colX + (colW - (2 * side + gap)) / 2, hDp - 12f - side, side, side),
+                    spot(Control.Next, colX + (colW - (2 * side + gap)) / 2 + side + gap, hDp - 12f - side, side, side),
+                ),
+                openButton = DpRect(14f, hDp - 12f - 48f, wDp - 28f, 48f),
+            )
+        }
+        WidgetSize.Large -> {
+            val bw = (wDp - 40f - 2 * 8f) / 3
+            val bh = 56f * u
+            val by = hDp - 12f - bh
+            RetroPlacement(
+                hero = DpRect(20f, 14f, wDp - 40f, y(130f)),
+                lamp = null,
+                text = null,
+                controls = listOf(
+                    spot(Control.Previous, 20f, by, bw, bh),
+                    spot(Control.PlayPause, 20f + bw + 8f, by, bw, bh),
+                    spot(Control.Next, 20f + 2 * (bw + 8f), by, bw, bh),
+                ),
+                openButton = DpRect(x(80f), y(280f), wDp - 2 * x(80f), 48f),
+            )
+        }
+    }
+}
+
+/** Portable CD: where the spinning disc sits (Medium and Large), in real widget dp. */
+val WidgetLayout.cdDisc: DpRect?
+    get() = if (style != PlayerStyle.PortableCd) null else when (size) {
+        WidgetSize.Small -> null
+        WidgetSize.Medium -> { val d = minOf(hDp - 20f, wDp * 0.42f); DpRect(10f, (hDp - d) / 2, d, d) }
+        WidgetSize.Large -> { val d = minOf(180f * hDp / size.h, wDp - 40f); DpRect((wDp - d) / 2, 10f, d, d) }
+    }
+
+/** Portable CD: the LCD is the hero; round rim buttons. */
+private fun WidgetLayout.cdPlacement(): RetroPlacement {
+    val sy = hDp / size.h
+    fun y(v: Float) = v * sy
+    val u = uiScale
+    val m = RETRO_BUTTON_MARGIN
+    val play = 52f * u
+    val side = 48f * u
+    val gap = 8f * u
+    fun spot(c: Control, x: Float, y: Float, d: Float) = ControlSpot(c, DpRect(x, y, d, d), m)
+    fun row(x0: Float, w: Float, top: Float): List<ControlSpot> {
+        val rowW = side + gap + play + gap + side
+        val x = x0 + (w - rowW) / 2
+        return listOf(
+            spot(Control.Previous, x, top + (play - side) / 2, side),
+            spot(Control.PlayPause, x + side + gap, top, play),
+            spot(Control.Next, x + side + gap + play + gap, top + (play - side) / 2, side),
+        )
+    }
+    return when (size) {
+        WidgetSize.Small -> RetroPlacement(
+            hero = DpRect(8f, 8f, wDp - 16f, y(96f)),
+            lamp = null,
+            text = null,
+            controls = listOf(spot(Control.PlayPause, wDp - 10f - play, hDp - 10f - play, play)),
+            openButton = DpRect(12f, hDp - 12f - 48f, wDp - 24f, 48f),
+        )
+        WidgetSize.Medium -> {
+            val disc = cdDisc!!
+            val lx = disc.x + disc.w + 10f
+            val lw = wDp - lx - 10f
+            RetroPlacement(
+                hero = DpRect(lx, 10f, lw, minOf(92f * u, hDp - 20f - play - 6f)),
+                lamp = null,
+                text = null,
+                controls = row(lx, lw, hDp - 10f - play),
+                openButton = DpRect(lx, hDp - 12f - 48f, lw, 48f),
+            )
+        }
+        WidgetSize.Large -> {
+            val disc = cdDisc!!
+            val lcdTop = disc.y + disc.h + 10f
+            RetroPlacement(
+                hero = DpRect(10f, lcdTop, wDp - 20f, minOf(96f * u, hDp - lcdTop - play - 20f)),
+                lamp = null,
+                text = null,
+                controls = row(10f, wDp - 20f, hDp - 10f - play),
+                openButton = DpRect(wDp * 0.22f, hDp - 12f - 48f, wDp * 0.56f, 48f),
+            )
         }
     }
 }

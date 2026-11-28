@@ -16,7 +16,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 
-/** The four themes. [id] matches the design tokens and is what gets persisted. */
+/**
+ * Every released theme variant (family x light/dark). [id] matches the design tokens and is
+ * what gets persisted. Families, collections and options live in ThemeRegistry.kt.
+ */
 enum class RetroTheme(
     val id: String,
     val style: PlayerStyle,
@@ -26,7 +29,13 @@ enum class RetroTheme(
     VinylLight("vl", PlayerStyle.Vinyl, false, R.string.theme_vinyl_light),
     VinylDark("vd", PlayerStyle.Vinyl, true, R.string.theme_vinyl_dark),
     CassetteLight("cl", PlayerStyle.Cassette, false, R.string.theme_cassette_light),
-    CassetteDark("cd", PlayerStyle.Cassette, true, R.string.theme_cassette_dark);
+    CassetteDark("cd", PlayerStyle.Cassette, true, R.string.theme_cassette_dark),
+    StudioScopeLight("ssl", PlayerStyle.StudioScope, false, R.string.theme_studio_scope_light),
+    StudioScopeDark("ssd", PlayerStyle.StudioScope, true, R.string.theme_studio_scope_dark),
+    HifiReceiverLight("hfl", PlayerStyle.HifiReceiver, false, R.string.theme_hifi_receiver_light),
+    HifiReceiverDark("hfd", PlayerStyle.HifiReceiver, true, R.string.theme_hifi_receiver_dark),
+    PortableCdLight("cdl", PlayerStyle.PortableCd, false, R.string.theme_portable_cd_light),
+    PortableCdDark("cdd", PlayerStyle.PortableCd, true, R.string.theme_portable_cd_dark);
 
     val colorScheme: ColorScheme
         get() = when (this) {
@@ -34,6 +43,12 @@ enum class RetroTheme(
             VinylDark -> VinylDarkScheme
             CassetteLight -> CassetteLightScheme
             CassetteDark -> CassetteDarkScheme
+            StudioScopeLight -> StudioScopeLightScheme
+            StudioScopeDark -> StudioScopeDarkScheme
+            HifiReceiverLight -> HifiReceiverLightScheme
+            HifiReceiverDark -> HifiReceiverDarkScheme
+            PortableCdLight -> PortableCdLightScheme
+            PortableCdDark -> PortableCdDarkScheme
         }
 
     val playerTokens: PlayerTokens
@@ -42,13 +57,24 @@ enum class RetroTheme(
             VinylDark -> VinylDarkTokens
             CassetteLight -> CassetteLightTokens
             CassetteDark -> CassetteDarkTokens
+            StudioScopeLight -> StudioScopeLightTokens
+            StudioScopeDark -> StudioScopeDarkTokens
+            HifiReceiverLight -> HifiReceiverLightTokens
+            HifiReceiverDark -> HifiReceiverDarkTokens
+            PortableCdLight -> PortableCdLightTokens
+            PortableCdDark -> PortableCdDarkTokens
         }
 
     /** Same style, light or dark variant. */
     fun withDark(dark: Boolean): RetroTheme = entries.first { it.style == style && it.isDark == dark }
 
+    val collection: ThemeCollection get() = style.collection
+
     companion object {
         fun fromId(id: String?): RetroTheme = entries.firstOrNull { it.id == id } ?: VinylLight
+
+        /** The light or dark variant of a family. */
+        fun of(style: PlayerStyle, dark: Boolean): RetroTheme = entries.first { it.style == style && it.isDark == dark }
     }
 }
 
@@ -58,6 +84,8 @@ data class RetroStyle(
     val theme: RetroTheme,
     val tokens: PlayerTokens,
     val displayFont: FontFamily,
+    /** v1.2 per-theme options (trace colour, dial glow, CD body). */
+    val options: ThemeOptions = ThemeOptions(),
 ) {
     val style: PlayerStyle get() = theme.style
     val isDark: Boolean get() = theme.isDark
@@ -77,6 +105,7 @@ fun RetroPlayerTheme(
     theme: RetroTheme,
     dynamicChrome: Boolean = false,
     accent: Color? = null,
+    options: ThemeOptions = ThemeOptions(),
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -87,7 +116,9 @@ fun RetroPlayerTheme(
     }
     val target = remember(base, accent) { if (accent != null) base.withAccent(accent) else base }
     val scheme = animateColorScheme(target)
-    val retro = remember(theme) { RetroStyle(theme, theme.playerTokens, RetroFonts.displayFor(theme.style)) }
+    val retro = remember(theme, options) {
+        RetroStyle(theme, theme.playerTokens, RetroFonts.displayFor(theme.style), options)
+    }
     CompositionLocalProvider(LocalRetroStyle provides retro) {
         MaterialTheme(colorScheme = scheme, content = content)
     }

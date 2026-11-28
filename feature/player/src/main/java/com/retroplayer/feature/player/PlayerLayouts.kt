@@ -58,6 +58,7 @@ fun selectPlayerLayout(width: Dp, height: Dp, tabletop: Boolean, miniDeck: Boole
     else -> PlayerLayout.InnerLandscape
 }
 
+/** The player for the current theme family (v1.2 registry). */
 @Composable
 fun PlayerScreen(
     layout: PlayerLayout,
@@ -69,7 +70,29 @@ fun PlayerScreen(
     /** EN-05: mini deck puts the controls on this side. */
     thumbRight: Boolean = true,
 ) {
+    val style = LocalRetroStyle.current.style
     Box(modifier.fillMaxSize()) {
+        // The mini deck is a Vinyl / Cassette layout; other themes use their own cover layouts.
+        val l = if (style.isClassic) layout else when (layout) {
+            PlayerLayout.MiniDeckPortrait -> PlayerLayout.Cover
+            PlayerLayout.MiniDeckLandscape -> PlayerLayout.CoverLandscape
+            else -> layout
+        }
+        ThemeRenderers.of(style).Player(l, state, actions, motion, hinge, thumbRight)
+    }
+}
+
+/** Vinyl and Cassette layouts (v1, v1.1). */
+@Composable
+internal fun ClassicPlayer(
+    layout: PlayerLayout,
+    state: PlayerUiState,
+    actions: PlayerActions,
+    motion: PlayerMotion,
+    hinge: HingeBand?,
+    thumbRight: Boolean,
+) {
+    Box(Modifier.fillMaxSize()) {
         when (layout) {
             PlayerLayout.Cover -> CoverLayout(state, actions, motion)
             PlayerLayout.InnerPortrait -> InnerPortraitLayout(state, actions, motion)

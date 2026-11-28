@@ -39,7 +39,9 @@ import com.retroplayer.core.theme.CassetteTokens
 import com.retroplayer.core.theme.LocalRetroStyle
 import com.retroplayer.core.theme.VinylTokens
 import com.retroplayer.feature.player.CassettePlayer
+import com.retroplayer.feature.player.PlayerMotion
 import com.retroplayer.feature.player.PlayerUiState
+import com.retroplayer.feature.player.ThemeRenderers
 import com.retroplayer.feature.player.ReelState
 import com.retroplayer.feature.player.SpinState
 import com.retroplayer.feature.player.Turntable
@@ -99,6 +101,16 @@ private fun CardContent(format: ShareFormat, state: PlayerUiState, u: Float) {
                 look = state.look, songTitle = state.title,
                 modifier = Modifier.offset(d(if (story) 40 else 24), d(if (story) 250 else 172)).width(d(if (story) 460 else 300)),
             )
+            // v1.2 themes: the frozen "playing" hero in the renderer's share slot (15.7).
+            else -> {
+                val renderer = ThemeRenderers.of(retro.style)
+                val slot = if (story) renderer.shareStory else renderer.sharePost
+                renderer.Hero(
+                    state, d(slot.width), playing = true,
+                    motion = PlayerMotion(SpinState(), ReelState(), animate = false),
+                    modifier = Modifier.offset(d(slot.x), d(slot.y)),
+                )
+            }
         }
 
         val kicker = stringResource(R.string.share_kicker).uppercase()
@@ -116,7 +128,7 @@ private fun CardContent(format: ShareFormat, state: PlayerUiState, u: Float) {
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().offset(y = d(64)),
             )
-            Row(Modifier.offset(d(48), d(640)).width(d(540 - 96)), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.offset(d(48), d(ThemeRenderers.of(retro.style).shareStoryInfoY)).width(d(540 - 96)), verticalAlignment = Alignment.CenterVertically) {
                 CardArt(state, d(112), d(8))
                 Column(Modifier.padding(start = d(20))) {
                     Text(state.title, style = titleStyle, color = colors.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)

@@ -1,0 +1,52 @@
+package com.retroplayer.core.theme
+
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Immutable
+
+/**
+ * Picker groups (v1.2, section 15.1). Everything is free; collections only group themes in
+ * the picker and in release notes. [upcoming] lists not-yet-released themes shown as tags.
+ */
+enum class ThemeCollection(
+    @StringRes val nameRes: Int,
+    /** Total themes planned for the collection, released or not. */
+    val planned: Int,
+    @StringRes val upcoming: List<Int>,
+) {
+    Classics(R.string.collection_classics, 2, emptyList()),
+    StudioHifi(
+        R.string.collection_studio_hifi, 4,
+        listOf(R.string.upcoming_reel_to_reel, R.string.upcoming_synth_drum),
+    ),
+    EightiesNineties(
+        R.string.collection_80s_90s, 4,
+        listOf(R.string.upcoming_boombox, R.string.upcoming_desktop_skin, R.string.upcoming_pocket_handheld),
+    ),
+    GoldenAge(
+        R.string.collection_golden_age, 3,
+        listOf(R.string.upcoming_jukebox, R.string.upcoming_valve_radio, R.string.upcoming_gramophone),
+    );
+
+    /** Released families in this collection, in picker order. */
+    val families: List<PlayerStyle> get() = PlayerStyle.entries.filter { it.collection == this }
+}
+
+/** Studio Scope "Trace colour". */
+enum class ScopeTrace { Green, Amber }
+
+/** Hi-Fi Receiver "Dark dial glow". */
+enum class DialGlow { BlueGreen, Amber }
+
+/** Portable CD "Light body colour". */
+enum class CdBody { Silver, Lilac, Mint }
+
+/** Per-theme options (15.1). Each persists on its own, whichever theme is selected. */
+@Immutable
+data class ThemeOptions(
+    val scopeTrace: ScopeTrace = ScopeTrace.Green,
+    val dialGlow: DialGlow = DialGlow.BlueGreen,
+    val cdBody: CdBody = CdBody.Silver,
+)
+
+/** How playback looks to the hero objects (15.0). */
+enum class PlaybackStatus { Playing, Paused, Buffering, Idle, PermissionMissing }

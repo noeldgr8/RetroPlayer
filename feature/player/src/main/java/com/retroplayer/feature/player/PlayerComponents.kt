@@ -259,6 +259,8 @@ fun PlayerObject(
                 songTitle = state.title,
                 modifier = Modifier.width(width),
             )
+            // v1.2 themes draw their own hero through ThemeRenderer.
+            else -> Unit
         }
     }
 }

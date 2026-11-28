@@ -27,6 +27,8 @@ data class NowPlaying(
     val year: Int? = null,
     /** Track number on the album, when the source app publishes it. */
     val trackNumber: Int? = null,
+    /** The source app is buffering or connecting (v1.2 Buffering status). */
+    val isBuffering: Boolean = false,
 ) {
     /** Key for per-album data (palette, crate grouping). */
     val albumKey: String get() = "$artist|$album"

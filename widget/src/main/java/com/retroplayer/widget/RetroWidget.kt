@@ -155,11 +155,16 @@ private fun WidgetContent(
     val look = if (mode == WidgetMode.Empty) ObjectLook.Default else app.lookFor(palette)
     val background = renderer.background(
         layout, theme, art, progress, theme.colorScheme.primaryContainer, look, nowPlaying?.title,
+        options = app.themeOptions, trackKey = nowPlaying?.trackId,
+        artist = nowPlaying?.artist, durationMs = nowPlaying?.durationMs ?: 0, trackNumber = nowPlaying?.trackNumber,
     )
 
     val (ink, inkVariant, track) = when (val t = theme.playerTokens) {
         is VinylTokens -> Triple(t.widgetInk, t.widgetInkVariant, t.widgetTrack)
         is CassetteTokens -> Triple(t.widgetInk, t.widgetInkVariant, t.widgetTrack)
+        is com.retroplayer.core.theme.ScopeTokens -> Triple(t.widgetInk, t.widgetInkVariant, theme.colorScheme.outlineVariant)
+        is com.retroplayer.core.theme.HifiTokens -> Triple(t.widgetInk, t.widgetInkVariant, theme.colorScheme.outlineVariant)
+        is com.retroplayer.core.theme.CdTokens -> Triple(t.widgetInk, t.widgetInkVariant, theme.colorScheme.outlineVariant)
     }
 
     Box(
@@ -217,7 +222,7 @@ private fun WidgetContent(
                 else -> false
             }
             val label = context.getString(spot.control.labelRes)
-            val bitmap = renderer.control(spot, theme, pressed, playing, primary, label)
+            val bitmap = renderer.control(spot, theme, pressed, playing, primary, label, app.themeOptions)
             At(spot.face.x - spot.margin, spot.face.y - spot.margin) {
                 Image(
                     provider = ImageProvider(bitmap),

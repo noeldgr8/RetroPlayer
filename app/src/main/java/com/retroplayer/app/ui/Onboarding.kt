@@ -216,6 +216,8 @@ private fun ThemeObjectPlaying(tokens: com.retroplayer.core.theme.PlayerTokens, 
             tokens, progress = 0.35f, isPlaying = true, animate = animate, reels = reels,
             modifier = Modifier.width(width),
         )
+        // Onboarding offers the Classics only; v1.2 themes are picked later in Settings.
+        else -> Unit
     }
 }
 

@@ -47,12 +47,14 @@ abstract class RetroWidgetReceiver : GlanceAppWidgetReceiver() {
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         super.onDeleted(context, appWidgetIds)
         val settings = EntryPointAccessors.fromApplication(context, WidgetEntryPoint::class.java).settings()
-        val pending = goAsync()
+        // Glance's onDeleted may already hold the broadcast's async result, in which case
+        // goAsync() returns null here; only finish what we own.
+        val pending: PendingResult? = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 appWidgetIds.forEach { settings.clearWidgetConfig(it) }
             } finally {
-                pending.finish()
+                pending?.finish()
             }
         }
     }

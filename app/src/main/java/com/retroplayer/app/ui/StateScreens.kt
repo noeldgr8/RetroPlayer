@@ -91,6 +91,8 @@ fun EmptyScreen(
                         reels = motion.reels,
                         modifier = Modifier.width(minOf(390.dp, maxWidth, maxHeight * 400f / 260f)),
                     )
+                    // v1.2 themes show their idle status inside the player (15.5).
+                    else -> Unit
                 }
             }
             Column(

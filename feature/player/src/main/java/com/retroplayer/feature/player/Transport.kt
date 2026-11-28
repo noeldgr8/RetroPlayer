@@ -79,6 +79,10 @@ class PlayerActions(
     /** v1.1: share card (EN-02) and record crate (EN-03). */
     val onShare: () -> Unit = {},
     val onCrate: () -> Unit = {},
+    /** v1.2 themes show the empty and access states inside the player (15.5). */
+    val onOpenSpotify: () -> Unit = {},
+    val onChooseSource: () -> Unit = {},
+    val onGrantAccess: () -> Unit = {},
 )
 
 /**
@@ -97,6 +101,8 @@ fun Transport(
         when (style) {
             PlayerStyle.Vinyl -> VinylButtons(state, actions, big)
             PlayerStyle.Cassette -> CassetteKeys(state, actions, big)
+            // v1.2 themes draw their own controls; Transport is never used for them.
+            else -> VinylButtons(state, actions, big)
         }
     }
 }

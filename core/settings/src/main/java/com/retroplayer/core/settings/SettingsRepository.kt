@@ -13,7 +13,11 @@ import com.retroplayer.core.theme.AlbumPalette
 import com.retroplayer.core.theme.CassetteShell
 import com.retroplayer.core.theme.LabelStyle
 import com.retroplayer.core.theme.ObjectLook
+import com.retroplayer.core.theme.CdBody
+import com.retroplayer.core.theme.DialGlow
 import com.retroplayer.core.theme.RetroTheme
+import com.retroplayer.core.theme.ScopeTrace
+import com.retroplayer.core.theme.ThemeOptions
 import com.retroplayer.core.theme.VinylFinish
 import com.retroplayer.core.theme.autoFinish
 import com.retroplayer.core.theme.autoLabel
@@ -57,6 +61,8 @@ data class AppSettings(
     val foldedLayout: FoldedLayout = FoldedLayout.Standard,
     val thumb: Thumb = Thumb.Right,
     val keepHistory: Boolean = true,
+    /** v1.2 per-theme options; each keeps its value whichever theme is selected. */
+    val themeOptions: ThemeOptions = ThemeOptions(),
 ) {
     fun effectiveTheme(systemDark: Boolean): RetroTheme = when (lightDark) {
         LightDark.FollowSystem -> theme.withDark(systemDark)
@@ -115,6 +121,9 @@ class SettingsRepository @Inject constructor(
         val FOLDED_LAYOUT = stringPreferencesKey("folded_layout")
         val THUMB = stringPreferencesKey("thumb")
         val KEEP_HISTORY = booleanPreferencesKey("keep_history")
+        val SCOPE_TRACE = stringPreferencesKey("opt_studio_scope_trace")
+        val DIAL_GLOW = stringPreferencesKey("opt_hifi_receiver_dial_glow")
+        val CD_BODY = stringPreferencesKey("opt_portable_cd_body")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data.map { it.toSettings() }
@@ -144,6 +153,11 @@ class SettingsRepository @Inject constructor(
             foldedLayout = enumOrDefault(this[Keys.FOLDED_LAYOUT], d.foldedLayout),
             thumb = enumOrDefault(this[Keys.THUMB], d.thumb),
             keepHistory = this[Keys.KEEP_HISTORY] ?: d.keepHistory,
+            themeOptions = ThemeOptions(
+                scopeTrace = enumOrDefault(this[Keys.SCOPE_TRACE], d.themeOptions.scopeTrace),
+                dialGlow = enumOrDefault(this[Keys.DIAL_GLOW], d.themeOptions.dialGlow),
+                cdBody = enumOrDefault(this[Keys.CD_BODY], d.themeOptions.cdBody),
+            ),
         )
     }
 
@@ -166,6 +180,9 @@ class SettingsRepository @Inject constructor(
         this[Keys.FOLDED_LAYOUT] = s.foldedLayout.name
         this[Keys.THUMB] = s.thumb.name
         this[Keys.KEEP_HISTORY] = s.keepHistory
+        this[Keys.SCOPE_TRACE] = s.themeOptions.scopeTrace.name
+        this[Keys.DIAL_GLOW] = s.themeOptions.dialGlow.name
+        this[Keys.CD_BODY] = s.themeOptions.cdBody.name
     }
 
     private inline fun <reified E : Enum<E>> enumOrDefault(name: String?, default: E): E =

@@ -165,6 +165,7 @@ class MediaRepository @Inject constructor(
             positionUpdatedAt = state?.lastPositionUpdateTime ?: android.os.SystemClock.elapsedRealtime(),
             playbackSpeed = state?.playbackSpeed?.takeIf { it > 0f } ?: 1f,
             isPlaying = state?.state == PlaybackState.STATE_PLAYING,
+            isBuffering = state?.state == PlaybackState.STATE_BUFFERING || state?.state == PlaybackState.STATE_CONNECTING,
             canSkipNext = can(PlaybackState.ACTION_SKIP_TO_NEXT),
             canSkipPrevious = can(PlaybackState.ACTION_SKIP_TO_PREVIOUS),
             canSeek = actions and PlaybackState.ACTION_SEEK_TO != 0L,

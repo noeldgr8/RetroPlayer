@@ -90,6 +90,7 @@ internal fun ThemeObject(
             tokens, progress = 0.35f, isPlaying = playing, animate = animate,
             modifier = Modifier.width(cassetteWidth),
         )
+        else -> Unit
     }
 }
 
@@ -151,7 +152,8 @@ internal fun ThemeGrid(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        for (row in RetroTheme.entries.chunked(2)) {
+        // The 2 x 2 onboarding grid: Classics only (the full picker is in Settings, 15.1).
+        for (row in RetroTheme.entries.filter { it.style.isClassic }.chunked(2)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 for (t in row) {
                     ThemeCard(

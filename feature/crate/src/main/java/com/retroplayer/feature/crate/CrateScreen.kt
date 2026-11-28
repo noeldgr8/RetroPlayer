@@ -363,6 +363,13 @@ private fun plankColors(theme: RetroTheme): Pair<Color, Color> = when (theme) {
     RetroTheme.VinylDark -> Color(0xFF5A3824) to Color(0xFF3A2416)
     RetroTheme.CassetteLight -> Color(0xFFD2D6DC) to Color(0xFFA9AFB8)
     RetroTheme.CassetteDark -> Color(0xFF3A3D43) to Color(0xFF202226)
+    // v1.2: plank in each object's material (scope case, receiver wood, CD body).
+    RetroTheme.StudioScopeLight -> Color(0xFFD9D6CF) to Color(0xFFBDB8AE)
+    RetroTheme.StudioScopeDark -> Color(0xFF2A2D30) to Color(0xFF18191B)
+    RetroTheme.HifiReceiverLight -> Color(0xFFC9955F) to Color(0xFFA06F40)
+    RetroTheme.HifiReceiverDark -> Color(0xFF6A4428) to Color(0xFF3E2716)
+    RetroTheme.PortableCdLight -> Color(0xFFD9DCE1) to Color(0xFFA4A9B0)
+    RetroTheme.PortableCdDark -> Color(0xFF3A3D45) to Color(0xFF1B1C21)
 }
 
 // ---------------------------------------------------------------------------------------------

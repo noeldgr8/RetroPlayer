@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import com.retroplayer.core.theme.CassetteTokens
 import com.retroplayer.core.theme.ObjectLook
 import com.retroplayer.core.theme.RetroTheme
+import com.retroplayer.core.theme.ThemeOptions
 import com.retroplayer.core.theme.VinylTokens
 import com.retroplayer.feature.player.IconPaths
 import com.retroplayer.feature.player.drawCassetteChassis
@@ -57,6 +58,11 @@ class WidgetRenderer(private val context: Context) {
         labelColor: Color,
         look: ObjectLook = ObjectLook.Default,
         songTitle: String? = null,
+        options: ThemeOptions = ThemeOptions(),
+        trackKey: String? = null,
+        artist: String? = null,
+        durationMs: Long = 0,
+        trackNumber: Int? = null,
     ): Bitmap = render(layout.wDp, layout.hDp) {
         val playing = layout.mode == WidgetMode.Playing
         val idle = layout.mode == WidgetMode.Empty
@@ -89,6 +95,19 @@ class WidgetRenderer(private val context: Context) {
                     drawKeyWell(t, androidx.compose.ui.geometry.Rect(Offset(w.x, w.y), Size(w.w, w.h)))
                 }
             }
+            // v1.2 themes (15.6).
+            else -> drawRetroWidgetBackground(
+                layout, t, options, trackKey, progress,
+                noSignal = context.getString(com.retroplayer.feature.player.R.string.scope_no_signal),
+                signal = context.getString(com.retroplayer.feature.player.R.string.scope_signal),
+                title = songTitle.orEmpty(),
+                artist = artist.orEmpty(),
+                art = art,
+                durationMs = durationMs,
+                noStation = context.getString(com.retroplayer.feature.player.R.string.hifi_no_station),
+                noDisc = context.getString(com.retroplayer.feature.player.R.string.cd_no_disc),
+                trackNumber = trackNumber,
+            )
         }
     }
 
@@ -100,8 +119,9 @@ class WidgetRenderer(private val context: Context) {
         playing: Boolean,
         pressedInk: Color,
         label: String,
+        options: ThemeOptions = ThemeOptions(),
     ): Bitmap {
-        val key = "${theme.id}|${spot.control}|${spot.face.w.roundToInt()}x${spot.face.h.roundToInt()}|$pressed|$playing|${pressedInk.value}|$label"
+        val key = "${theme.id}|$options|${spot.control}|${spot.control}|${spot.face.w.roundToInt()}x${spot.face.h.roundToInt()}|$pressed|$playing|${pressedInk.value}|$label"
         controlCache.get(key)?.let { return it }
         val m = spot.margin
         val bmp = render(spot.face.w + 2 * m, spot.face.h + 2 * m) {
@@ -120,6 +140,7 @@ class WidgetRenderer(private val context: Context) {
                     pressedInk = pressedInk,
                     textMeasurer = measurer,
                 )
+                else -> drawRetroControl(t, options, spot.control, spot.face.w, spot.face.h, m, pressed, playing)
             }
         }
         controlCache.put(key, bmp)
@@ -146,13 +167,18 @@ class WidgetRenderer(private val context: Context) {
         val w = (wDp * scale).roundToInt().coerceAtLeast(1)
         val h = (hDp * scale).roundToInt().coerceAtLeast(1)
         val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        // Scale the canvas itself and tell the DrawScope its size in dp, so code that places
+        // things against size.width / size.height (right-hand cheeks, corner screws) lands
+        // inside the bitmap.
+        val canvas = Canvas(bitmap.asImageBitmap())
+        canvas.scale(scale, scale)
         CanvasDrawScope().draw(
             Density(1f),
             LayoutDirection.Ltr,
-            Canvas(bitmap.asImageBitmap()),
-            Size(w.toFloat(), h.toFloat()),
+            canvas,
+            Size(w / scale, h / scale),
         ) {
-            scale(scale, Offset.Zero) { block() }
+            block()
         }
         return bitmap
     }

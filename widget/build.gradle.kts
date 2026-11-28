@@ -17,6 +17,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:audioviz"))
     implementation(project(":core:theme"))
     implementation(project(":core:media"))
     implementation(project(":core:settings"))

@@ -33,4 +33,52 @@
     <string name="jcard_track">track %1$d</string>
     <string name="unknown_album">Unknown album</string>
     <string name="unknown_artist">Unknown artist</string>
+    <!-- v1.2 retro themes: shared -->
+    <string name="retro_open_spotify">Open Spotify</string>
+    <string name="retro_choose_source">Choose source app</string>
+    <string name="retro_cant_read">Can\'t read playback</string>
+    <string name="retro_grant_access">Grant access</string>
+    <string name="retro_cd_full_art">Album art: %1$s. Tap to enlarge</string>
+    <string name="retro_nothing_playing">Nothing playing</string>
+    <string name="retro_idle_body">Start a song in Spotify or any music app.</string>
+    <string name="retro_access_body">RetroPlayer can\'t see what is playing.</string>
+    <string name="retro_cd_seek_knob">Seek</string>
+
+    <!-- v1.2 Studio Scope -->
+    <string name="scope_kicker_playing">Now on the scope</string>
+    <string name="scope_kicker_buffering">Acquiring signal</string>
+    <string name="scope_kicker_idle">No signal</string>
+    <string name="scope_kicker_access">Access needed</string>
+    <string name="scope_no_signal">NO SIGNAL</string>
+    <string name="scope_acquiring">ACQUIRING SIGNAL</string>
+    <string name="scope_signal">SIGNAL</string>
+    <string name="scope_ch1">CH 1</string>
+    <string name="scope_seek">SEEK</string>
+    <string name="scope_level">LEVEL</string>
+    <string name="scope_prev">PREV</string>
+    <string name="scope_play">PLAY</string>
+    <string name="scope_pause">PAUSE</string>
+    <string name="scope_next">NEXT</string>
+    <string name="scope_access_body">The scope needs notification access to pick up a signal.</string>
+    <string name="scope_cd_window">Oscilloscope showing the song as a waveform</string>
+
+    <!-- v1.2 Hi-Fi Receiver -->
+    <string name="hifi_kicker_playing">Now tuned to</string>
+    <string name="hifi_kicker_buffering">Tuning</string>
+    <string name="hifi_kicker_idle">Off air</string>
+    <string name="hifi_no_station">No station</string>
+    <string name="hifi_tuning">Tuning…</string>
+    <string name="hifi_tuning_label">TUNING</string>
+    <string name="hifi_prev">PREV</string>
+    <string name="hifi_play">PLAY</string>
+    <string name="hifi_pause">PAUSE</string>
+    <string name="hifi_next">NEXT</string>
+    <string name="hifi_access_body">The receiver needs notification access to tune in.</string>
+
+    <!-- v1.2 Portable CD Player -->
+    <string name="cd_no_disc">NO DISC</string>
+    <string name="cd_reading">Reading disc…</string>
+    <string name="cd_stop">Stop</string>
+    <string name="cd_caption_jewel">Jewel-case insert · %1$s</string>
+    <string name="cd_access_body">The player needs notification access to read the disc.</string>
 </resources>

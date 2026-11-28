@@ -52,7 +52,10 @@ import com.retroplayer.feature.crate.CrateScreen
 import com.retroplayer.feature.share.ShareSheet
 import com.retroplayer.core.media.NowPlaying
 import com.retroplayer.core.media.SPOTIFY_PACKAGE
+import com.retroplayer.core.theme.LocalRetroStyle
+import com.retroplayer.core.theme.PlaybackStatus
 import com.retroplayer.core.theme.RetroPlayerTheme
+import com.retroplayer.core.theme.RetroTheme
 import com.retroplayer.feature.player.HingeBand
 import com.retroplayer.feature.player.PlayerActions
 import com.retroplayer.feature.player.PlayerMotion
@@ -93,7 +96,7 @@ fun RetroRoot(vm: PlayerViewModel, hinge: HingePx?) {
 
     SystemBarIcons(lightIcons = theme.isDark)
 
-    RetroPlayerTheme(theme, dynamicChrome = settings.dynamicColor, accent = accent) {
+    RetroPlayerTheme(theme, dynamicChrome = settings.dynamicColor, accent = accent, options = settings.themeOptions) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             when {
                 // Wait for stored settings; the window background already matches the theme.
@@ -136,12 +139,14 @@ fun RetroRoot(vm: PlayerViewModel, hinge: HingePx?) {
                         )
                         Page.Theme -> ThemePickerScreen(
                             current = theme,
-                            followSystem = settings.lightDark == LightDark.FollowSystem,
+                            lightDark = settings.lightDark,
+                            options = settings.themeOptions,
                             tintFromArt = settings.tintFromArt,
                             animate = animate,
                             onBack = { page = Page.Settings },
-                            onPick = { vm.pickTheme(it, systemDark) },
-                            onFollowSystem = { vm.setFollowSystem(it, theme) },
+                            onPickFamily = { family -> vm.updateSettings { it.copy(theme = RetroTheme.of(family, theme.isDark)) } },
+                            onLightDark = { mode -> vm.updateSettings { it.copy(lightDark = mode) } },
+                            onOptions = { o -> vm.updateSettings { it.copy(themeOptions = o) } },
                             onTintFromArt = { on -> vm.updateSettings { it.copy(tintFromArt = on) } },
                         )
                         Page.Style -> {
@@ -216,10 +221,16 @@ private fun MainContent(
         nowPlaying == null -> MainState.Empty
         else -> MainState.Player
     }
+    // v1.2 themes draw "nothing playing" and "access needed" inside their own player (15.5).
+    val classic = LocalRetroStyle.current.style.isClassic
     Crossfade(state, label = "main") { s ->
         when (s) {
-            MainState.Access -> AccessScreen(onGrant = { openAccessSettings(context, vm) })
-            MainState.Empty -> EmptyScreen(
+            MainState.Access -> if (classic) AccessScreen(onGrant = { openAccessSettings(context, vm) }) else ThemedStatusRoute(
+                PlaybackStatus.PermissionMissing, vm, settings, hinge, animate, onSettings, onCrate, onChooseSource,
+            )
+            MainState.Empty -> if (!classic) ThemedStatusRoute(
+                PlaybackStatus.Idle, vm, settings, hinge, animate, onSettings, onCrate, onChooseSource,
+            ) else EmptyScreen(
                 motion = PlayerMotion(vm.spin, vm.reels, animate = false),
                 onSettings = onSettings,
                 onOpenSpotify = { openSpotify(context) },
@@ -268,6 +279,12 @@ private fun PlayerRoute(
         look = look,
         year = np.year,
         trackNumber = np.trackNumber,
+        status = when {
+            np.isBuffering -> PlaybackStatus.Buffering
+            np.isPlaying -> PlaybackStatus.Playing
+            else -> PlaybackStatus.Paused
+        },
+        trackKey = np.trackId,
     )
     val actions = remember(vm, onSettings, onCrate) {
         PlayerActions(
@@ -304,6 +321,44 @@ private fun PlayerRoute(
     }
     if (showShare) {
         ShareSheet(state, onDismiss = { showShare = false })
+    }
+}
+
+/** Idle or permission-missing for a v1.2 theme: its own player with the status look (15.5). */
+@Composable
+private fun ThemedStatusRoute(
+    status: PlaybackStatus,
+    vm: PlayerViewModel,
+    settings: AppSettings,
+    hinge: HingePx?,
+    animate: Boolean,
+    onSettings: () -> Unit,
+    onCrate: () -> Unit,
+    onChooseSource: () -> Unit,
+) {
+    val context = LocalContext.current
+    val actions = remember(vm, onSettings, onCrate, onChooseSource) {
+        PlayerActions(
+            onSeek = {}, onPrevious = {}, onPlay = {}, onPause = {}, onNext = {},
+            onSettings = onSettings,
+            onCrate = onCrate,
+            onOpenSpotify = { openSpotify(context) },
+            onChooseSource = onChooseSource,
+            onGrantAccess = { openAccessSettings(context, vm) },
+        )
+    }
+    val density = LocalDensity.current
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val band = hinge?.let {
+            with(density) { HingeBand(it.top.toDp() - 12.dp, it.bottom.toDp() + 12.dp) }
+        }
+        PlayerScreen(
+            layout = selectPlayerLayout(maxWidth, maxHeight, tabletop = band != null),
+            state = PlayerUiState.empty(status),
+            actions = actions,
+            motion = PlayerMotion(vm.spin, vm.reels, animate),
+            hinge = band,
+        )
     }
 }
 

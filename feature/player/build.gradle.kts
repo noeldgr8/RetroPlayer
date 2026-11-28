@@ -15,6 +15,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:audioviz"))
     api(project(":core:theme"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.foundation)

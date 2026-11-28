@@ -201,8 +201,20 @@ private fun ConfigScreen(
                         selected = sameAsApp,
                         onClick = { themeId = null },
                     )
-                    for (t in RetroTheme.entries) {
-                        RadioRow(stringResource(t.nameRes), null, selected = themeId == t.id, onClick = { themeId = t.id })
+                    // Released themes, grouped like the Themes picker (15.1).
+                    for (collection in com.retroplayer.core.theme.ThemeCollection.entries) {
+                        val families = collection.families.filter(com.retroplayer.feature.player.ThemeRenderers::isReleased)
+                        if (families.isEmpty()) continue
+                        Text(
+                            stringResource(collection.nameRes),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 4.dp),
+                        )
+                        for (family in families) for (dark in listOf(false, true)) {
+                            val t = RetroTheme.of(family, dark)
+                            RadioRow(stringResource(t.nameRes), null, selected = themeId == t.id, onClick = { themeId = t.id })
+                        }
                     }
                 }
                 Row(
@@ -281,16 +293,21 @@ private fun MediumWidgetPreview(theme: RetroTheme, config: WidgetConfig, app: Ap
         }
         val layout = WidgetLayout(theme.style, WidgetSize.Medium, w, h, mode)
         val primary = resolvePrimary(context, theme, config)
-        val bg = remember(theme, mode, w, np?.trackId) {
+        val bg = remember(theme, mode, w, np?.trackId, app.themeOptions) {
             renderer.background(
                 layout, theme, np?.art?.asImageBitmap(),
                 np?.let { if (it.durationMs > 0) it.estimatedPositionMs().toFloat() / it.durationMs else 0f } ?: 0f,
                 theme.colorScheme.primaryContainer,
+                options = app.themeOptions, trackKey = np?.trackId,
+                artist = np?.artist, durationMs = np?.durationMs ?: 0, songTitle = np?.title,
             ).asImageBitmap()
         }
         val (ink, inkVariant) = when (val t = theme.playerTokens) {
             is VinylTokens -> t.widgetInk to t.widgetInkVariant
             is CassetteTokens -> t.widgetInk to t.widgetInkVariant
+            is com.retroplayer.core.theme.ScopeTokens -> t.widgetInk to t.widgetInkVariant
+            is com.retroplayer.core.theme.HifiTokens -> t.widgetInk to t.widgetInkVariant
+            is com.retroplayer.core.theme.CdTokens -> t.widgetInk to t.widgetInkVariant
         }
         Box(Modifier.size(w.dp, h.dp).clip(RoundedCornerShape(24.dp))) {
             Image(bg, null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
@@ -311,7 +328,7 @@ private fun MediumWidgetPreview(theme: RetroTheme, config: WidgetConfig, app: Ap
             val playing = mode == WidgetMode.Playing
             for (spot in layout.controls) {
                 val pressed = (spot.control == Control.PlayPause || spot.control == Control.Play) && playing
-                val bmp = renderer.control(spot, theme, pressed, playing, primary, stringResource(spot.control.labelRes))
+                val bmp = renderer.control(spot, theme, pressed, playing, primary, stringResource(spot.control.labelRes), app.themeOptions)
                 Image(
                     bmp.asImageBitmap(), null,
                     Modifier

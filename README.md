@@ -15,7 +15,8 @@ RetroPlayer works with Spotify and any other music app that shows media controls
 
 ## Features
 
-- **Four looks:** Vinyl Light, Vinyl Dark, Cassette Light and Cassette Dark. They can follow your phone's light and dark mode.
+- **Five retro themes, all free:** Vinyl and Cassette, plus Studio Scope (a glowing oscilloscope), Hi-Fi Receiver (a 1970s tuning dial with VU meters) and Portable CD Player (a disc spinning under a smoked lid). Each has a light and a dark version that can follow your phone's light and dark mode. More are on the way.
+- **Faked, never recorded:** waveforms, meters and lights move with a built-in signal shaped by each song. RetroPlayer never listens to your audio and never asks for the microphone.
 - **Records and tapes that match the album:** each album gets its own vinyl finish (translucent, marble, splatter or picture disc) or cassette shell, picked from the cover's colours.
 - **Playback controls:** play, pause, skip and seek without opening your music app.
 - **Home screen widgets** in three sizes, each with its own theme.

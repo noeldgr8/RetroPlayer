@@ -22,8 +22,8 @@ android {
         applicationId = "com.retroplayer.app"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 3
-        versionName = "1.1.1"
+        versionCode = 4
+        versionName = "1.2.0"
     }
 
     // Release signing. CI passes the key through environment variables (GitHub secrets);
