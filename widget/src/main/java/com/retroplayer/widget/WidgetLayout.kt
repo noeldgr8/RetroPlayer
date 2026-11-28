@@ -207,6 +207,8 @@ private fun WidgetLayout.retroPlacement(): RetroPlacement = when (style) {
     PlayerStyle.SynthDrum -> synthPlacement()
     PlayerStyle.PocketHandheld -> handheldPlacement()
     PlayerStyle.Jukebox -> jukePlacement()
+    PlayerStyle.ValveRadio -> radioPlacement()
+    PlayerStyle.MusicBox -> boxPlacement()
     else -> scopePlacement()
 }
 
@@ -820,4 +822,157 @@ private fun fittedRow(k: V13Kit, left: Float, right: Float, centerY: Float): Lis
         k.spot(Control.PlayPause, x + side + gap, centerY - play / 2, play, play),
         k.spot(Control.Next, x + side + gap + play + gap, centerY - side / 2, side, side),
     )
+}
+
+// ---------------------------------------------------------------------------------------------
+// v1.5 (DESIGN.md 18.5)
+
+/** The parts of a v1.5 widget, in real widget dp. */
+data class V15Parts(
+    val dial: DpRect? = null,
+    val plaque: DpRect? = null,
+    val mech: DpRect? = null,
+    /** Cream tune card behind the title column (Music Box). */
+    val card: DpRect? = null,
+)
+
+val WidgetLayout.v15: V15Parts
+    get() = when (style) {
+        PlayerStyle.ValveRadio -> radioParts()
+        PlayerStyle.MusicBox -> boxParts()
+        else -> V15Parts()
+    }
+
+private const val MECH_ASPECT = 260f / 440f
+
+/** Valve Radio: dial (Small), dial + title column (Medium), dial over the grille plaque (Large). */
+private fun WidgetLayout.radioParts(): V15Parts {
+    val k = V13Kit(this)
+    val s = minOf(wDp / size.w, hDp / size.h)
+    val empty = mode == WidgetMode.Empty
+    return when (size) {
+        WidgetSize.Small -> {
+            var d = minOf(116f * s, hDp - 24f, wDp - 24f)
+            if (empty) d = minOf(d, hDp - 12f - 48f - 16f - 10f)
+            val x = if (empty) (wDp - d) / 2 else 12f
+            V15Parts(dial = DpRect(x, if (empty) 10f else 12f, d, d))
+        }
+        WidgetSize.Medium -> {
+            val d = minOf(154f * s, hDp - 16f)
+            V15Parts(dial = DpRect(8f, (hDp - d) / 2, d, d))
+        }
+        WidgetSize.Large -> {
+            val knobsTop = hDp - 8f - (if (empty) 48f else k.play)
+            val ph = 58f * s
+            val plaqueTop = knobsTop - 8f - ph
+            val d = minOf(220f * s, plaqueTop - 12f, wDp - 16f)
+            V15Parts(dial = DpRect((wDp - d) / 2, ((plaqueTop - d) / 2).coerceAtLeast(6f), d, d), plaque = DpRect(16f, plaqueTop, wDp - 32f, ph))
+        }
+    }
+}
+
+private fun WidgetLayout.radioPlacement(): RetroPlacement {
+    val k = V13Kit(this)
+    val p = radioParts()
+    val d = p.dial!!
+    return when (size) {
+        WidgetSize.Small -> RetroPlacement(
+            hero = d, lamp = null, text = null,
+            controls = listOf(k.spot(Control.PlayPause, wDp - 10f - k.play, hDp - 10f - k.play, k.play, k.play)),
+            openButton = DpRect(12f, hDp - 12f - 48f, wDp - 24f, 48f),
+        )
+        WidgetSize.Medium -> {
+            val colX = d.x + d.w + 14f
+            RetroPlacement(
+                hero = d, lamp = null,
+                text = DpRect(colX, k.y(16f), wDp - colX - 12f, 0f),
+                controls = fittedRow(k, colX, wDp - 12f, hDp - 12f - k.play / 2),
+                openButton = DpRect(colX, hDp - 12f - 48f, wDp - colX - 12f, 48f),
+            )
+        }
+        WidgetSize.Large -> {
+            val gap = 18f * k.u
+            val rowW = k.side * 2 + k.play + gap * 2
+            val x = (wDp - rowW) / 2
+            val top = hDp - 8f - k.play
+            RetroPlacement(
+                hero = d, lamp = null, text = null,
+                controls = listOf(
+                    k.spot(Control.Previous, x, top + (k.play - k.side) / 2, k.side, k.side),
+                    k.spot(Control.PlayPause, x + k.side + gap, top, k.play, k.play),
+                    k.spot(Control.Next, x + k.side + gap + k.play + gap, top + (k.play - k.side) / 2, k.side, k.side),
+                ),
+                openButton = DpRect(k.x(80f), hDp - 10f - 48f, wDp - 2 * k.x(80f), 48f),
+            )
+        }
+    }
+}
+
+/** Music Box: the mechanism (all sizes); title on a tune card (Medium, Large). */
+private fun WidgetLayout.boxParts(): V15Parts {
+    val k = V13Kit(this)
+    val s = minOf(wDp / size.w, hDp / size.h)
+    return when (size) {
+        WidgetSize.Small -> {
+            val mw = minOf(162f * s, wDp - 8f, (hDp - 6f - 8f - maxOf(k.play, 48f) - 10f) / MECH_ASPECT)
+            // Mechanism over the play button, centred as a group.
+            val mh = mw * MECH_ASPECT
+            val top = ((hDp - (mh + 10f + k.play)) / 2).coerceAtLeast(6f)
+            V15Parts(mech = DpRect((wDp - mw) / 2, top, mw, mh))
+        }
+        WidgetSize.Medium -> {
+            val mw = minOf(192f * s, (hDp - 16f) / MECH_ASPECT, wDp * 0.56f)
+            val mh = mw * MECH_ASPECT
+            val colX = 6f + mw + 10f
+            V15Parts(
+                mech = DpRect(6f, (hDp - mh) / 2, mw, mh),
+                card = (hDp - 12f - k.play - 8f - 10f).let { room -> val ch = minOf(room, 82f * k.u); DpRect(colX, 10f + (room - ch) / 2, wDp - colX - 8f, ch) },
+            )
+        }
+        WidgetSize.Large -> {
+            // Mechanism and tune card as one group, centred above the buttons.
+            val above = hDp - 10f - k.play - 8f
+            val cardH = 76f * k.u
+            val mw = minOf(352f * s, wDp - 8f, (above - 12f - cardH - 8f) / MECH_ASPECT)
+            val mh = mw * MECH_ASPECT
+            val top = ((above - (mh + 8f + cardH)) / 2).coerceAtLeast(6f)
+            V15Parts(
+                mech = DpRect((wDp - mw) / 2, top, mw, mh),
+                card = DpRect(14f, top + mh + 8f, wDp - 28f, cardH),
+            )
+        }
+    }
+}
+
+private fun WidgetLayout.boxPlacement(): RetroPlacement {
+    val k = V13Kit(this)
+    val p = boxParts()
+    return when (size) {
+        WidgetSize.Small -> {
+            val bw = 80f * k.u
+            RetroPlacement(
+                hero = p.mech!!, lamp = null, text = null,
+                controls = listOf(p.mech!!.let { m -> k.spot(Control.PlayPause, (wDp - bw) / 2, minOf(m.y + m.h + 10f, hDp - 8f - k.play), bw, k.play) }),
+                openButton = DpRect(12f, hDp - 12f - 48f, wDp - 24f, 48f),
+            )
+        }
+        WidgetSize.Medium -> {
+            val c = p.card!!
+            RetroPlacement(
+                hero = p.mech!!, lamp = null,
+                text = DpRect(c.x + 10f, c.y + 8f, c.w - 20f, 0f),
+                controls = fittedRow(k, c.x, wDp - 8f, hDp - 10f - k.play / 2),
+                openButton = DpRect(c.x, hDp - 10f - 48f, wDp - c.x - 8f, 48f),
+            )
+        }
+        WidgetSize.Large -> {
+            val c = p.card!!
+            RetroPlacement(
+                hero = p.mech!!, lamp = null,
+                text = DpRect(c.x + 12f, c.y + 8f, c.w - 24f, 0f),
+                controls = k.bottomRow(14f, wDp - 14f, hDp - 10f, k.play),
+                openButton = DpRect(k.x(80f), hDp - 10f - 48f, wDp - 2 * k.x(80f), 48f),
+            )
+        }
+    }
 }

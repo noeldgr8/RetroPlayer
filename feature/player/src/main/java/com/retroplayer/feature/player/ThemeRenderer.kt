@@ -75,6 +75,8 @@ object ThemeRenderers {
         PlayerStyle.SynthDrum to SynthRenderer,
         PlayerStyle.PocketHandheld to HandheldRenderer,
         PlayerStyle.Jukebox to JukeboxRenderer,
+        PlayerStyle.ValveRadio to RadioRenderer,
+        PlayerStyle.MusicBox to MusicBoxRenderer,
     )
 
     fun of(style: PlayerStyle): ThemeRenderer = renderers[style] ?: VinylRenderer

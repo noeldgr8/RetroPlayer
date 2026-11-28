@@ -384,6 +384,11 @@ private fun plankColors(theme: RetroTheme): Pair<Color, Color> = when (theme) {
     RetroTheme.HandheldDark -> Color(0xFF34343C) to Color(0xFF1A1A1F)
     RetroTheme.JukeboxLight -> Color(0xFFF5EBDD) to Color(0xFFD9C9B2)
     RetroTheme.JukeboxDark -> Color(0xFF3A1621) to Color(0xFF1E0A10)
+    // v1.5: radio cabinet, music box walnut.
+    RetroTheme.RadioLight -> Color(0xFFD39A5C) to Color(0xFFA9733C)
+    RetroTheme.RadioDark -> Color(0xFF5A2C1E) to Color(0xFF34160E)
+    RetroTheme.MusicBoxLight -> Color(0xFF9A6840) to Color(0xFF6E4628)
+    RetroTheme.MusicBoxDark -> Color(0xFF543420) to Color(0xFF2A1A0E)
 }
 
 // ---------------------------------------------------------------------------------------------

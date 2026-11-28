@@ -162,4 +162,38 @@
     <string name="juke_seek_desc">Seek</string>
     <string name="juke_dome_desc">Record on the turntable: %1$s. Tap to see the album art</string>
     <string name="juke_access_body">The jukebox can\'t see what is playing.</string>
+
+    <!-- v1.5 Valve Radio (18.2) -->
+    <string name="radio_medium_wave">MEDIUM WAVE</string>
+    <string name="radio_station">Station %1$d · %2$s</string>
+    <string name="radio_tuning">tuning…</string>
+    <string name="radio_off_air">off the air</string>
+    <string name="radio_tuning_in">Tuning in…</string>
+    <string name="radio_nothing_playing">Nothing playing</string>
+    <string name="radio_dial_desc">Radio dial tuned to %1$s. Tap the centre to see the album art; drag the pointer to seek</string>
+    <string name="radio_tune_desc">Tuning: seek</string>
+    <string name="radio_on_off">ON · OFF</string>
+    <string name="radio_tuning_cap">TUNING</string>
+    <string name="radio_programme">Tonight\'s programme</string>
+    <string name="radio_on_air">NOW ON AIR</string>
+    <string name="radio_nothing_on_air">Nothing on air tonight.</string>
+    <string name="radio_access_body">The radio can\'t hear what is playing.</string>
+
+    <!-- v1.5 Music Box (18.3) -->
+    <string name="mb_tune_card">Tune Card</string>
+    <string name="mb_winding">winding…</string>
+    <string name="mb_wind_me">Wind me with a song</string>
+    <string name="mb_governor">governor</string>
+    <string name="mb_spring">spring</string>
+    <string name="mb_playing">playing</string>
+    <string name="mb_stop">stop</string>
+    <string name="mb_stopped">stopped</string>
+    <string name="mb_lid_desc">Music box lid: %1$s. Tap the picture to see the album art</string>
+    <string name="mb_seek_desc">Seek: slide the tune lever</string>
+    <string name="mb_wind_desc">Wind the key: next track</string>
+    <string name="mb_back">Back</string>
+    <string name="mb_start">Start</string>
+    <string name="mb_stop_button">Stop</string>
+    <string name="mb_wind">Wind</string>
+    <string name="mb_access_body">The music box can\'t hear what is playing.</string>
 </resources>

@@ -22,6 +22,10 @@
     <string name="theme_handheld_dark">Pocket Handheld Dark</string>
     <string name="theme_jukebox_light">Jukebox Light</string>
     <string name="theme_jukebox_dark">Jukebox Dark</string>
+    <string name="theme_radio_light">Valve Radio Light</string>
+    <string name="theme_radio_dark">Valve Radio Dark</string>
+    <string name="theme_music_box_light">Music Box Light</string>
+    <string name="theme_music_box_dark">Music Box Dark</string>
 
     <!-- v1.2 theme families -->
     <string name="family_vinyl">Vinyl</string>
@@ -35,12 +39,12 @@
     <string name="family_synth_drum">Synth / Drum Machine</string>
     <string name="family_pocket_handheld">Pocket Game Handheld</string>
     <string name="family_jukebox">Jukebox</string>
+    <string name="family_valve_radio">Valve Radio</string>
+    <string name="family_music_box">Music Box</string>
 
-    <!-- v1.2 collections and upcoming themes -->
+    <!-- v1.2 collections -->
     <string name="collection_classics">Classics</string>
     <string name="collection_studio_hifi">Studio &amp; Hi-Fi</string>
     <string name="collection_80s_90s">80s &amp; 90s</string>
     <string name="collection_golden_age">Golden Age</string>
-    <string name="upcoming_valve_radio">Valve Radio · v1.5</string>
-    <string name="upcoming_gramophone">Gramophone · v1.5</string>
 </resources>

@@ -24,7 +24,9 @@ enum class PlayerStyle(
     Boombox("boombox", ThemeCollection.EightiesNineties, R.string.family_boombox),
     DesktopSkin("desktop_skin", ThemeCollection.EightiesNineties, R.string.family_desktop_skin),
     PocketHandheld("pocket_handheld", ThemeCollection.EightiesNineties, R.string.family_pocket_handheld),
-    Jukebox("jukebox", ThemeCollection.GoldenAge, R.string.family_jukebox);
+    Jukebox("jukebox", ThemeCollection.GoldenAge, R.string.family_jukebox),
+    ValveRadio("valve_radio", ThemeCollection.GoldenAge, R.string.family_valve_radio),
+    MusicBox("music_box", ThemeCollection.GoldenAge, R.string.family_music_box);
 
     /** The v1 objects, which have record finishes, tape shells, the mini deck and sleeves. */
     val isClassic: Boolean get() = this == Vinyl || this == Cassette

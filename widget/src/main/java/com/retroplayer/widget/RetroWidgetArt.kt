@@ -144,6 +144,9 @@ internal fun DrawScope.drawRetroWidgetBackground(
         is com.retroplayer.core.theme.SynthTokens -> drawSynthWidget(layout, tokens, trackKey, progress, title, artist, durationMs, str)
         is com.retroplayer.core.theme.HandheldTokens -> drawHandheldWidget(layout, tokens, options, progress, title, durationMs, art, str)
         is com.retroplayer.core.theme.JukeboxTokens -> drawJukeWidget(layout, tokens, trackKey, progress, title, artist, durationMs, art, str)
+        // v1.5 (18.5)
+        is com.retroplayer.core.theme.RadioTokens -> drawRadioWidget(layout, tokens, progress, title, artist, durationMs, art, trackNumber, str)
+        is com.retroplayer.core.theme.MusicBoxTokens -> drawBoxWidget(layout, tokens, trackKey, progress, durationMs, str)
         else -> Unit
     }
 }
@@ -230,6 +233,8 @@ internal fun DrawScope.drawRetroControl(
         }
         is com.retroplayer.core.theme.SynthTokens, is com.retroplayer.core.theme.HandheldTokens, is com.retroplayer.core.theme.JukeboxTokens ->
             drawV14Control(tokens, options, control, m, pressed, playing)
+        is com.retroplayer.core.theme.RadioTokens, is com.retroplayer.core.theme.MusicBoxTokens ->
+            drawV15Control(tokens, control, m, pressed, playing)
         else -> Unit
     }
 }

@@ -174,6 +174,8 @@ private fun WidgetContent(
         is com.retroplayer.core.theme.SynthTokens -> Triple(t.widgetInk, t.widgetInkVariant, theme.colorScheme.outlineVariant)
         is com.retroplayer.core.theme.HandheldTokens -> Triple(t.widgetInk, t.widgetInkVariant, theme.colorScheme.outlineVariant)
         is com.retroplayer.core.theme.JukeboxTokens -> Triple(t.widgetInk, t.widgetInkVariant, theme.colorScheme.outlineVariant)
+        is com.retroplayer.core.theme.RadioTokens -> Triple(t.widgetInk, t.widgetInkVariant, theme.colorScheme.outlineVariant)
+        is com.retroplayer.core.theme.MusicBoxTokens -> Triple(t.widgetInk, t.widgetInkVariant, theme.colorScheme.outlineVariant)
     }
 
     Box(
@@ -202,12 +204,12 @@ private fun WidgetContent(
                     Text(
                         title,
                         maxLines = 2,
-                        style = TextStyle(color = ColorProvider(ink), fontSize = (16f * layout.uiScale).sp, fontWeight = FontWeight.Bold),
+                        style = TextStyle(color = ColorProvider(ink), fontSize = (16f * layout.uiScale).sp, fontWeight = FontWeight.Bold, fontFamily = serifFor(theme)),
                     )
                     Text(
                         sub,
                         maxLines = if (layout.size == WidgetSize.Medium) 1 else 2,
-                        style = TextStyle(color = ColorProvider(inkVariant), fontSize = (13f * layout.uiScale).coerceAtLeast(12f).sp),
+                        style = TextStyle(color = ColorProvider(inkVariant), fontSize = (13f * layout.uiScale).coerceAtLeast(12f).sp, fontStyle = if (serifFor(theme) != null) androidx.glance.text.FontStyle.Italic else null, fontFamily = serifFor(theme)),
                     )
                 }
             }
@@ -301,3 +303,9 @@ internal fun openSpotifyIntent(context: Context): Intent =
     context.packageManager.getLaunchIntentForPackage(SPOTIFY_PACKAGE)
         ?: Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://play.google.com/store/apps/details?id=$SPOTIFY_PACKAGE"))
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+/** v1.5 themes set their widget titles in a serif (device stand-in for Limelight and IM Fell). */
+private fun serifFor(theme: RetroTheme): androidx.glance.text.FontFamily? =
+    if (theme.style == com.retroplayer.core.theme.PlayerStyle.ValveRadio || theme.style == com.retroplayer.core.theme.PlayerStyle.MusicBox) {
+        androidx.glance.text.FontFamily.Serif
+    } else null

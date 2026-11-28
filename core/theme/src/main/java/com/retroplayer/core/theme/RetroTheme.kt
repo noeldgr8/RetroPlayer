@@ -47,7 +47,11 @@ enum class RetroTheme(
     HandheldLight("hgl", PlayerStyle.PocketHandheld, false, R.string.theme_handheld_light),
     HandheldDark("hgd", PlayerStyle.PocketHandheld, true, R.string.theme_handheld_dark),
     JukeboxLight("jbl", PlayerStyle.Jukebox, false, R.string.theme_jukebox_light),
-    JukeboxDark("jbd", PlayerStyle.Jukebox, true, R.string.theme_jukebox_dark);
+    JukeboxDark("jbd", PlayerStyle.Jukebox, true, R.string.theme_jukebox_dark),
+    RadioLight("vrl", PlayerStyle.ValveRadio, false, R.string.theme_radio_light),
+    RadioDark("vrd", PlayerStyle.ValveRadio, true, R.string.theme_radio_dark),
+    MusicBoxLight("mbl", PlayerStyle.MusicBox, false, R.string.theme_music_box_light),
+    MusicBoxDark("mbd", PlayerStyle.MusicBox, true, R.string.theme_music_box_dark);
 
     val colorScheme: ColorScheme
         get() = when (this) {
@@ -73,6 +77,10 @@ enum class RetroTheme(
             HandheldDark -> HandheldDarkScheme
             JukeboxLight -> JukeboxLightScheme
             JukeboxDark -> JukeboxDarkScheme
+            RadioLight -> RadioLightScheme
+            RadioDark -> RadioDarkScheme
+            MusicBoxLight -> MusicBoxLightScheme
+            MusicBoxDark -> MusicBoxDarkScheme
         }
 
     /** The scheme with per-theme options applied (v1.4: the handheld's cyan backlight). */
@@ -103,6 +111,10 @@ enum class RetroTheme(
             HandheldDark -> HandheldDarkTokens
             JukeboxLight -> JukeboxLightTokens
             JukeboxDark -> JukeboxDarkTokens
+            RadioLight -> RadioLightTokens
+            RadioDark -> RadioDarkTokens
+            MusicBoxLight -> MusicBoxLightTokens
+            MusicBoxDark -> MusicBoxDarkTokens
         }
 
     /** Same style, light or dark variant. */

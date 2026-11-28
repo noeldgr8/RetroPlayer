@@ -16,10 +16,7 @@ enum class ThemeCollection(
     Classics(R.string.collection_classics, 2, emptyList()),
     StudioHifi(R.string.collection_studio_hifi, 4, emptyList()),
     EightiesNineties(R.string.collection_80s_90s, 4, emptyList()),
-    GoldenAge(
-        R.string.collection_golden_age, 3,
-        listOf(R.string.upcoming_valve_radio, R.string.upcoming_gramophone),
-    );
+    GoldenAge(R.string.collection_golden_age, 3, emptyList());
 
     /** Released families in this collection, in picker order. */
     val families: List<PlayerStyle> get() = PlayerStyle.entries.filter { it.collection == this }
